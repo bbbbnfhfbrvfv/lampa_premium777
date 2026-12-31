@@ -196,14 +196,16 @@
         function addParam(name, type, fallback, field, values) {
             var param = { name: 'lcu_' + name, type: type, default: fallback };
             if (values) param.values = values;
+            var fieldData = {
+                name: Lampa.Lang.translate('lcu_' + field)
+            };
+            if (field !== 'accent') {
+                fieldData.description = Lampa.Lang.translate('lcu_' + field + '_hint');
+            }
             Lampa.SettingsApi.addParam({
                 component: component,
                 param: param,
-                field: {
-                    name: Lampa.Lang.translate('lcu_' + field),
-                    description: field === 'enabled' || field === 'accent' ? '' :
-                        Lampa.Lang.translate('lcu_' + field + '_hint')
-                },
+                field: fieldData,
                 onChange: render
             });
         }
