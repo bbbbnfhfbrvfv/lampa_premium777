@@ -27,9 +27,9 @@
         teal: { accent: '#51e6d0', ink: '#102622' }
     };
     var backgrounds = {
-        midnight: { bg: '#090d15', panel: '#111925', soft: '#182332', rgb: '15, 24, 39' },
-        oled: { bg: '#030405', panel: '#0b0d10', soft: '#15191e', rgb: '8, 10, 14' },
-        plum: { bg: '#100a18', panel: '#1a1225', soft: '#241932', rgb: '27, 17, 39' }
+        midnight: { bg: '#090d15', panel: '#111925', rgb: '15, 24, 39' },
+        oled: { bg: '#030405', panel: '#0b0d10', rgb: '8, 10, 14' },
+        plum: { bg: '#100a18', panel: '#1a1225', rgb: '27, 17, 39' }
     };
     var sizes = {
         normal: '16px',
@@ -43,9 +43,9 @@
     };
     var surfaceOpacity = { clear: 0, subtle: 0.38, solid: 0.82 };
     var shapes = {
-        square: { card: '0', control: '0.2em' },
-        soft: { card: '0.7em', control: '0.55em' },
-        round: { card: '1.1em', control: '0.9em' }
+        square: { card: '0', control: '0.2em', focus: '0.3em' },
+        soft: { card: '0.7em', control: '0.55em', focus: '1em' },
+        round: { card: '1.1em', control: '0.9em', focus: '1.4em' }
     };
 
     function setting(name, fallback) {
@@ -57,7 +57,7 @@
     }
 
     function buildCss() {
-        var palette = palettes[setting('accent', 'teal')] || palettes.teal;
+        var palette = palettes[setting('accent', 'mint')] || palettes.mint;
         var background = backgrounds[setting('background', 'midnight')] || backgrounds.midnight;
         var size = sizes[setting('size', 'normal')] || sizes.normal;
         var menu = menuDensities[setting('menu', 'balanced')] || menuDensities.balanced;
@@ -66,7 +66,9 @@
         var surface = opacity ? 'rgba(' + background.rgb + ', ' + opacity + ')' : 'transparent';
         var shapeKey = setting('shape', setting('rounded', true) ? 'soft' : 'square');
         var shape = shapes[shapeKey] || shapes.soft;
+        var line = 'rgba(207, 224, 240, 0.14)';
         var focusStyles = setting('focus', true) ? `
+            .selector.focus:not(.card),
             .menu__item.focus,
             .menu__item.traverse,
             .menu__item.hover,
@@ -89,8 +91,8 @@
             .torrent-serial.focus,
             .menu-edit-list__move.focus,
             .menu-edit-list__toggle.focus {
-                background-color: var(--lcu-accent) !important;
-                color: var(--lcu-accent-ink) !important;
+                background-color: ${palette.accent} !important;
+                color: ${palette.ink} !important;
             }
 
             .menu__item.focus .menu__ico,
@@ -105,57 +107,41 @@
             .head__action.focus svg,
             .search__mic.focus svg,
             .search-history-list.focus svg {
-                color: var(--lcu-accent-ink) !important;
+                color: ${palette.ink} !important;
                 fill: currentColor;
             }
         ` : '';
         var playerStyles = setting('player', true) ? `
             .player-panel__body {
-                background-color: var(--lcu-surface);
-                border: 1px solid var(--lcu-line);
-                border-radius: var(--lcu-control-radius);
+                background-color: ${surface};
+                border: 1px solid ${line};
+                border-radius: ${shape.control};
             }
 
             .player-panel__box-buttons {
-                background-color: var(--lcu-surface);
+                background-color: ${surface};
             }
 
             .player-panel__timeline {
-                background-color: var(--lcu-surface);
+                background-color: ${surface};
             }
 
             .player-panel__position,
             .player-panel__position > div::after {
-                background-color: var(--lcu-accent);
+                background-color: ${palette.accent};
             }
 
             .player-panel .button.focus,
             .player-panel__playpause:not(.focus) {
-                background-color: var(--lcu-accent);
-                color: var(--lcu-accent-ink);
+                background-color: ${palette.accent};
+                color: ${palette.ink};
             }
         ` : '';
 
         return `
-            :root {
-                --lcu-bg: ${background.bg};
-                --lcu-panel: ${background.panel};
-                --lcu-panel-soft: ${background.soft};
-                --lcu-text: #f4f7fb;
-                --lcu-muted: #aab6c5;
-                --lcu-accent: ${palette.accent};
-                --lcu-accent-ink: ${palette.ink};
-                --lcu-line: rgba(207, 224, 240, 0.14);
-                --lcu-surface: ${surface};
-                --lcu-card-radius: ${shape.card};
-                --lcu-control-radius: ${shape.control};
-                --lcu-menu-padding: ${menu.padding};
-                --lcu-menu-text: ${menu.text};
-            }
-
             body {
                 background-color: transparent !important;
-                color: var(--lcu-text);
+                color: #f4f7fb;
                 font-size: ${size} !important;
             }
 
@@ -164,7 +150,7 @@
             }
 
             .background {
-                background-color: var(--lcu-bg);
+                background-color: ${background.bg};
             }
 
             .head,
@@ -179,13 +165,13 @@
             .torrent-file,
             .torrent-serial,
             .menu-edit-list__item {
-                background-color: var(--lcu-surface) !important;
+                background-color: ${surface} !important;
             }
 
             .settings__content,
             .settings-input__content {
-                background-color: var(--lcu-panel) !important;
-                border-left: 1px solid var(--lcu-line);
+                background-color: ${background.panel} !important;
+                border-left: 1px solid ${line};
             }
 
             .settings__content,
@@ -196,7 +182,7 @@
             }
 
             .head {
-                border-bottom: 1px solid var(--lcu-line);
+                border-bottom: 1px solid ${line};
             }
 
             .head__title,
@@ -211,21 +197,21 @@
             .torrent-item__title,
             .torrent-file__title,
             .torrent-serial__title {
-                color: var(--lcu-text);
+                color: #f4f7fb;
             }
 
             .menu__split {
-                border-color: var(--lcu-line);
+                border-color: ${line};
             }
 
             .menu__item {
-                padding-top: var(--lcu-menu-padding);
-                padding-bottom: var(--lcu-menu-padding);
-                border-radius: var(--lcu-control-radius);
+                padding-top: ${menu.padding};
+                padding-bottom: ${menu.padding};
+                border-radius: ${shape.control};
             }
 
             .menu__text {
-                font-size: var(--lcu-menu-text);
+                font-size: ${menu.text};
             }
 
             .settings-param,
@@ -236,25 +222,25 @@
             .torrent-file,
             .torrent-serial,
             .search__bar {
-                border-radius: var(--lcu-control-radius);
+                border-radius: ${shape.control};
             }
 
             .card__view,
             .card__img,
             .full-start__img {
-                border-radius: var(--lcu-card-radius);
+                border-radius: ${shape.card};
                 background-color: transparent;
             }
 
             .card.focus .card__view::after,
             .card.hover .card__view::after,
             .torrent-item.focus::after {
-                border-color: var(--lcu-accent);
-                border-radius: calc(var(--lcu-card-radius) + 0.3em);
+                border-color: ${palette.accent};
+                border-radius: ${shape.focus};
             }
 
             .card__title {
-                color: var(--lcu-text);
+                color: #f4f7fb;
             }
 
             .card__age,
@@ -263,12 +249,12 @@
             .settings-param__descr,
             .selectbox-item__subtitle,
             .torrent-item__details {
-                color: var(--lcu-muted);
+                color: #aab6c5;
             }
 
             .card__vote {
-                background-color: var(--lcu-surface);
-                color: var(--lcu-accent);
+                background-color: ${surface};
+                color: ${palette.accent};
             }
 
             .full-start__tag,
@@ -287,20 +273,20 @@
             .torrent-file,
             .torrent-serial,
             .menu-edit-list__item {
-                background-color: var(--lcu-surface) !important;
+                background-color: ${surface} !important;
             }
 
             .full-start__tag,
             .full-start__pg,
             .full-start__status {
-                border-color: var(--lcu-line);
-                border-radius: var(--lcu-control-radius);
+                border-color: ${line};
+                border-radius: ${shape.control};
             }
 
             .search__bar,
             .simple-keyboard .hg-row .hg-button,
             .settings-param__label {
-                border-radius: var(--lcu-control-radius);
+                border-radius: ${shape.control};
             }
 
             .full-start__button,
@@ -310,11 +296,11 @@
             .search-history-key,
             .search-history-list,
             .search-source {
-                border-radius: var(--lcu-control-radius);
+                border-radius: ${shape.control};
             }
 
             .simple-keyboard .hg-row .hg-button.focus {
-                border-color: var(--lcu-accent);
+                border-color: ${palette.accent};
             }
 
             ${focusStyles}
