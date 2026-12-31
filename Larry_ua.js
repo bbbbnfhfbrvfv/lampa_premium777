@@ -5,17 +5,31 @@
     var component = 'lampa_cinema_ui';
     var style = document.getElementById(styleId);
     var palettes = {
-        teal: { accent: '#50e3c2', ink: '#071612' },
-        violet: { accent: '#b69cff', ink: '#170d2b' },
-        blue: { accent: '#72b7ff', ink: '#071629' },
-        amber: { accent: '#ffc66d', ink: '#241606' },
-        rose: { accent: '#ff8eaa', ink: '#2a0b17' },
-        lime: { accent: '#b9ed72', ink: '#172407' }
+        mint: { accent: '#75f0ce', ink: '#10241d' },
+        emerald: { accent: '#55d6a1', ink: '#10241d' },
+        green: { accent: '#70d572', ink: '#102416' },
+        lime: { accent: '#b5e65b', ink: '#1b260e' },
+        yellow: { accent: '#f2e86d', ink: '#26240b' },
+        gold: { accent: '#ffd166', ink: '#2a1d08' },
+        amber: { accent: '#ffb45c', ink: '#2c1b08' },
+        orange: { accent: '#ff9252', ink: '#2c1608' },
+        coral: { accent: '#ff7770', ink: '#2c1010' },
+        red: { accent: '#f35f74', ink: '#2b0c14' },
+        rose: { accent: '#ff86a8', ink: '#2b101a' },
+        pink: { accent: '#ff82cf', ink: '#2b1023' },
+        fuchsia: { accent: '#e77eff', ink: '#25102b' },
+        purple: { accent: '#cd8bff', ink: '#21112c' },
+        violet: { accent: '#ab95ff', ink: '#19132b' },
+        indigo: { accent: '#9297ff', ink: '#14182c' },
+        blue: { accent: '#70a6ff', ink: '#101c30' },
+        sky: { accent: '#75d2ff', ink: '#10212c' },
+        cyan: { accent: '#61e6ed', ink: '#102529' },
+        teal: { accent: '#51e6d0', ink: '#102622' }
     };
     var backgrounds = {
-        midnight: { bg: '#090d15', panel: '#111925', soft: '#182332' },
-        oled: { bg: '#030405', panel: '#0b0d10', soft: '#15191e' },
-        plum: { bg: '#100a18', panel: '#1a1225', soft: '#241932' }
+        midnight: { bg: '#090d15', panel: '#111925', soft: '#182332', rgb: '15, 24, 39' },
+        oled: { bg: '#030405', panel: '#0b0d10', soft: '#15191e', rgb: '8, 10, 14' },
+        plum: { bg: '#100a18', panel: '#1a1225', soft: '#241932', rgb: '27, 17, 39' }
     };
     var sizes = {
         normal: '16px',
@@ -26,6 +40,12 @@
         compact: { padding: '0.65em', text: '1.25em' },
         balanced: { padding: '0.9em', text: '1.4em' },
         spacious: { padding: '1.2em', text: '1.55em' }
+    };
+    var surfaceOpacity = { clear: 0, subtle: 0.38, solid: 0.82 };
+    var shapes = {
+        square: { card: '0', control: '0.2em' },
+        soft: { card: '0.7em', control: '0.55em' },
+        round: { card: '1.1em', control: '0.9em' }
     };
 
     function setting(name, fallback) {
@@ -41,7 +61,11 @@
         var background = backgrounds[setting('background', 'midnight')] || backgrounds.midnight;
         var size = sizes[setting('size', 'normal')] || sizes.normal;
         var menu = menuDensities[setting('menu', 'balanced')] || menuDensities.balanced;
-        var radius = setting('rounded', true) ? '0.7em' : '0';
+        var opacity = surfaceOpacity[setting('surface', 'clear')];
+        if (opacity === undefined) opacity = surfaceOpacity.clear;
+        var surface = opacity ? 'rgba(' + background.rgb + ', ' + opacity + ')' : 'transparent';
+        var shapeKey = setting('shape', setting('rounded', true) ? 'soft' : 'square');
+        var shape = shapes[shapeKey] || shapes.soft;
         var focusStyles = setting('focus', true) ? `
             .menu__item.focus,
             .menu__item.traverse,
@@ -87,17 +111,17 @@
         ` : '';
         var playerStyles = setting('player', true) ? `
             .player-panel__body {
-                background-color: var(--lcu-panel);
+                background-color: var(--lcu-surface);
                 border: 1px solid var(--lcu-line);
                 border-radius: var(--lcu-control-radius);
             }
 
             .player-panel__box-buttons {
-                background-color: var(--lcu-panel-soft);
+                background-color: var(--lcu-surface);
             }
 
             .player-panel__timeline {
-                background-color: rgba(244, 247, 251, 0.32);
+                background-color: var(--lcu-surface);
             }
 
             .player-panel__position,
@@ -122,22 +146,25 @@
                 --lcu-accent: ${palette.accent};
                 --lcu-accent-ink: ${palette.ink};
                 --lcu-line: rgba(207, 224, 240, 0.14);
-                --lcu-radius: ${radius};
-                --lcu-control-radius: ${radius === '0' ? '0.25em' : '0.7em'};
+                --lcu-surface: ${surface};
+                --lcu-card-radius: ${shape.card};
+                --lcu-control-radius: ${shape.control};
                 --lcu-menu-padding: ${menu.padding};
                 --lcu-menu-text: ${menu.text};
             }
 
             body {
-                background-color: var(--lcu-bg) !important;
+                background-color: transparent !important;
                 color: var(--lcu-text);
                 font-size: ${size} !important;
             }
 
+            html {
+                background-color: transparent !important;
+            }
+
             .head,
             .menu,
-            .settings__content,
-            .settings-input__content,
             .selectbox__content,
             .modal__content,
             .modal__body,
@@ -146,7 +173,20 @@
             .torrent-file,
             .torrent-serial,
             .menu-edit-list__item {
+                background-color: var(--lcu-surface) !important;
+            }
+
+            .settings__content,
+            .settings-input__content {
                 background-color: var(--lcu-panel) !important;
+                border-left: 1px solid var(--lcu-line);
+            }
+
+            .settings__content,
+            .settings-input__content,
+            .selectbox__content,
+            .modal__content {
+                border-radius: 0;
             }
 
             .head {
@@ -196,14 +236,15 @@
             .card__view,
             .card__img,
             .full-start__img {
-                border-radius: var(--lcu-radius);
+                border-radius: var(--lcu-card-radius);
+                background-color: transparent;
             }
 
             .card.focus .card__view::after,
             .card.hover .card__view::after,
             .torrent-item.focus::after {
                 border-color: var(--lcu-accent);
-                border-radius: calc(var(--lcu-radius) + 0.3em);
+                border-radius: calc(var(--lcu-card-radius) + 0.3em);
             }
 
             .card__title {
@@ -220,8 +261,27 @@
             }
 
             .card__vote {
-                background-color: var(--lcu-panel);
+                background-color: var(--lcu-surface);
                 color: var(--lcu-accent);
+            }
+
+            .full-start__tag,
+            .full-start__pg,
+            .full-start__status,
+            .full-start__button,
+            .button,
+            .modal__button,
+            .selectbox-item,
+            .selectbox__item,
+            .search-history-key,
+            .search-history-list,
+            .search-source,
+            .simple-keyboard .hg-row .hg-button,
+            .torrent-item,
+            .torrent-file,
+            .torrent-serial,
+            .menu-edit-list__item {
+                background-color: var(--lcu-surface) !important;
             }
 
             .full-start__tag,
@@ -234,6 +294,16 @@
             .search__bar,
             .simple-keyboard .hg-row .hg-button,
             .settings-param__label {
+                border-radius: var(--lcu-control-radius);
+            }
+
+            .full-start__button,
+            .button,
+            .modal__button,
+            .head__action,
+            .search-history-key,
+            .search-history-list,
+            .search-source {
                 border-radius: var(--lcu-control-radius);
             }
 
@@ -279,12 +349,30 @@
             lcu_size_hint: { en: 'Increase text and controls for easier viewing.', ru: 'Увеличить текст и элементы управления.' },
             lcu_menu_hint: { en: 'Choose compact or more spacious menu items.', ru: 'Выберите плотность пунктов меню.' },
             lcu_focus_hint: { en: 'Use the selected accent on focused controls.', ru: 'Подсвечивать выбранные элементы цветом акцента.' },
-            lcu_teal: { en: 'Mint', ru: 'Мятный' },
-            lcu_violet: { en: 'Violet', ru: 'Фиолетовый' },
-            lcu_blue: { en: 'Sky blue', ru: 'Голубой' },
-            lcu_amber: { en: 'Amber', ru: 'Янтарный' },
-            lcu_rose: { en: 'Rose', ru: 'Розовый' },
+            lcu_surface: { en: 'Surface transparency', ru: 'Прозрачность элементов' },
+            lcu_surface_hint: { en: 'Choose transparent, lightly tinted, or solid surfaces. Settings stay opaque.', ru: 'Выберите прозрачные, полупрозрачные или плотные панели. Настройки остаются непрозрачными.' },
+            lcu_shape: { en: 'Corner style', ru: 'Форма углов' },
+            lcu_shape_hint: { en: 'Set the shape of posters and controls.', ru: 'Настройте форму постеров и элементов управления.' },
+            lcu_mint: { en: 'Mint', ru: 'Мятный' },
+            lcu_emerald: { en: 'Emerald', ru: 'Изумрудный' },
+            lcu_green: { en: 'Green', ru: 'Зеленый' },
             lcu_lime: { en: 'Lime', ru: 'Лаймовый' },
+            lcu_yellow: { en: 'Yellow', ru: 'Желтый' },
+            lcu_gold: { en: 'Gold', ru: 'Золотой' },
+            lcu_amber: { en: 'Amber', ru: 'Янтарный' },
+            lcu_orange: { en: 'Orange', ru: 'Оранжевый' },
+            lcu_coral: { en: 'Coral', ru: 'Коралловый' },
+            lcu_red: { en: 'Red', ru: 'Красный' },
+            lcu_rose: { en: 'Rose', ru: 'Розовый' },
+            lcu_pink: { en: 'Pink', ru: 'Розовый яркий' },
+            lcu_fuchsia: { en: 'Fuchsia', ru: 'Фуксия' },
+            lcu_purple: { en: 'Purple', ru: 'Пурпурный' },
+            lcu_violet: { en: 'Violet', ru: 'Фиолетовый' },
+            lcu_indigo: { en: 'Indigo', ru: 'Индиго' },
+            lcu_blue: { en: 'Blue', ru: 'Синий' },
+            lcu_sky: { en: 'Sky blue', ru: 'Небесно-голубой' },
+            lcu_cyan: { en: 'Cyan', ru: 'Циан' },
+            lcu_teal: { en: 'Teal', ru: 'Бирюзовый' },
             lcu_midnight: { en: 'Midnight blue', ru: 'Полночный синий' },
             lcu_oled: { en: 'OLED black', ru: 'Черный OLED' },
             lcu_plum: { en: 'Deep plum', ru: 'Темная слива' },
@@ -293,7 +381,13 @@
             lcu_xlarge: { en: 'Extra large', ru: 'Очень крупный' },
             lcu_compact: { en: 'Compact', ru: 'Компактное' },
             lcu_balanced: { en: 'Balanced', ru: 'Стандартное' },
-            lcu_spacious: { en: 'Spacious', ru: 'Просторное' }
+            lcu_spacious: { en: 'Spacious', ru: 'Просторное' },
+            lcu_clear: { en: 'Fully transparent', ru: 'Полностью прозрачные' },
+            lcu_subtle: { en: 'Soft tint', ru: 'Легкий оттенок' },
+            lcu_solid: { en: 'Mostly solid', ru: 'Плотные панели' },
+            lcu_square: { en: 'Square', ru: 'Квадратные' },
+            lcu_soft: { en: 'Soft', ru: 'Мягкие' },
+            lcu_round: { en: 'Round', ru: 'Круглые' }
         });
 
         Lampa.SettingsApi.addComponent({
@@ -321,13 +415,27 @@
         }
 
         addParam('enabled', 'trigger', true, 'enabled');
-        addParam('accent', 'select', 'teal', 'accent', {
-            teal: Lampa.Lang.translate('lcu_teal'),
-            violet: Lampa.Lang.translate('lcu_violet'),
-            blue: Lampa.Lang.translate('lcu_blue'),
+        addParam('accent', 'select', 'mint', 'accent', {
+            mint: Lampa.Lang.translate('lcu_mint'),
+            emerald: Lampa.Lang.translate('lcu_emerald'),
+            green: Lampa.Lang.translate('lcu_green'),
+            lime: Lampa.Lang.translate('lcu_lime'),
+            yellow: Lampa.Lang.translate('lcu_yellow'),
+            gold: Lampa.Lang.translate('lcu_gold'),
             amber: Lampa.Lang.translate('lcu_amber'),
+            orange: Lampa.Lang.translate('lcu_orange'),
+            coral: Lampa.Lang.translate('lcu_coral'),
+            red: Lampa.Lang.translate('lcu_red'),
             rose: Lampa.Lang.translate('lcu_rose'),
-            lime: Lampa.Lang.translate('lcu_lime')
+            pink: Lampa.Lang.translate('lcu_pink'),
+            fuchsia: Lampa.Lang.translate('lcu_fuchsia'),
+            purple: Lampa.Lang.translate('lcu_purple'),
+            violet: Lampa.Lang.translate('lcu_violet'),
+            indigo: Lampa.Lang.translate('lcu_indigo'),
+            blue: Lampa.Lang.translate('lcu_blue'),
+            sky: Lampa.Lang.translate('lcu_sky'),
+            cyan: Lampa.Lang.translate('lcu_cyan'),
+            teal: Lampa.Lang.translate('lcu_teal')
         });
         addParam('background', 'select', 'midnight', 'background', {
             midnight: Lampa.Lang.translate('lcu_midnight'),
@@ -344,7 +452,16 @@
             balanced: Lampa.Lang.translate('lcu_balanced'),
             spacious: Lampa.Lang.translate('lcu_spacious')
         });
-        addParam('rounded', 'trigger', true, 'rounded');
+        addParam('surface', 'select', 'clear', 'surface', {
+            clear: Lampa.Lang.translate('lcu_clear'),
+            subtle: Lampa.Lang.translate('lcu_subtle'),
+            solid: Lampa.Lang.translate('lcu_solid')
+        });
+        addParam('shape', 'select', 'soft', 'shape', {
+            square: Lampa.Lang.translate('lcu_square'),
+            soft: Lampa.Lang.translate('lcu_soft'),
+            round: Lampa.Lang.translate('lcu_round')
+        });
         addParam('focus', 'trigger', true, 'focus');
         addParam('player', 'trigger', true, 'player');
         render();
