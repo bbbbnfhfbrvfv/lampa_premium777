@@ -73,6 +73,18 @@
         standard: '12.75em',
         large: '15em'
     };
+    var menuOpacities = { subtle: 0.55, strong: 0.78, opaque: 0.96 };
+    var menuWidths = { compact: '15em', standard: '18em', wide: '21em' };
+    var menuIconSizes = { small: '0.9em', standard: '1em', large: '1.2em' };
+    var menuShadows = {
+        none: 'none',
+        soft: '0 0.5em 2em rgba(0, 0, 0, 0.22)',
+        strong: '0 0.7em 2.4em rgba(0, 0, 0, 0.42)'
+    };
+    var headerOpacities = { subtle: 0.58, strong: 0.82, opaque: 0.98 };
+    var headerHeights = { compact: '0.92em', standard: '1em', tall: '1.1em' };
+    var cornerWidths = { thin: '0.12em', standard: '0.2em', bold: '0.3em' };
+    var posterSizes = { standard: 'w300', high: 'w500' };
     var surfaceOpacity = { clear: 0, subtle: 0.38, solid: 0.82 };
     var shapes = {
         square: { card: '0', control: '0.2em', focus: '0.3em' },
@@ -88,6 +100,32 @@
         return fallback;
     }
 
+    function colorOptions() {
+        var options = {};
+        for (var name in palettes) {
+            if (Object.prototype.hasOwnProperty.call(palettes, name)) {
+                options[name] = Lampa.Lang.translate('lcu_' + name);
+            }
+        }
+        return options;
+    }
+
+    function rgba(hex, opacity) {
+        var value = hex.replace('#', '');
+        return 'rgba(' + parseInt(value.substr(0, 2), 16) + ', ' +
+            parseInt(value.substr(2, 2), 16) + ', ' +
+            parseInt(value.substr(4, 2), 16) + ', ' + opacity + ')';
+    }
+
+    function applyPosterQuality() {
+        if (window.Lampa && Lampa.Storage && Lampa.Storage.set) {
+            var quality = posterSizes[setting('poster_quality', 'high')] || posterSizes.high;
+            if (!Lampa.Storage.field || Lampa.Storage.field('poster_size') !== quality) {
+                Lampa.Storage.set('poster_size', quality);
+            }
+        }
+    }
+
     function buildCss() {
         var palette = palettes[setting('accent', 'mint')] || palettes.mint;
         var background = backgrounds[setting('background', 'midnight')] || backgrounds.midnight;
@@ -98,13 +136,40 @@
         if (opacity === undefined) opacity = surfaceOpacity.clear;
         var surface = opacity ? 'rgba(' + background.rgb + ', ' + opacity + ')' : 'transparent';
         var menuBackgroundMode = setting('menu_background', 'surface');
+        var menuColor = palettes[setting('menu_color', 'blue')] || palettes.blue;
+        var menuOpacity = menuOpacities[setting('menu_opacity', 'opaque')] || menuOpacities.opaque;
+        var line = 'rgba(207, 224, 240, 0.14)';
         var menuSurface = menuBackgroundMode === 'theme' ? background.panel :
             menuBackgroundMode === 'accent' ? palette.accent :
+                menuBackgroundMode === 'custom' ? rgba(menuColor.accent, menuOpacity) :
                 menuBackgroundMode === 'transparent' ? 'transparent' : surface;
-        var menuTextColor = menuBackgroundMode === 'accent' ? palette.ink : '#f4f7fb';
+        var menuTextMode = setting('menu_text_color', 'auto');
+        var menuTextColor = menuTextMode === 'dark' ? '#10141b' :
+            menuTextMode === 'accent' || (menuTextMode === 'auto' && menuBackgroundMode === 'custom') ?
+                menuColor.ink :
+                menuTextMode === 'auto' && menuBackgroundMode === 'accent' ? palette.ink : '#f4f7fb';
+        var menuLineMode = setting('menu_line', 'subtle');
+        var menuLineColor = palettes[setting('menu_line_color', 'cyan')] || palettes.cyan;
+        var menuBorder = menuLineMode === 'accent' ? menuLineColor.accent :
+            menuLineMode === 'subtle' ? line : 'transparent';
+        var menuFocusColor = palettes[setting('menu_focus_color', 'mint')] || palettes.mint;
+        var menuWidth = menuWidths[setting('menu_width', 'standard')] || menuWidths.standard;
+        var menuIconSize = menuIconSizes[setting('menu_icon_size', 'standard')] || menuIconSizes.standard;
+        var menuShadow = menuShadows[setting('menu_shadow', 'soft')] || menuShadows.soft;
+        var headerColor = palettes[setting('header_color', 'blue')] || palettes.blue;
+        var headerOpacity = headerOpacities[setting('header_opacity', 'opaque')] || headerOpacities.opaque;
+        var headerTextMode = setting('header_text_color', 'auto');
+        var headerTextColor = headerTextMode === 'dark' ? '#10141b' :
+            headerTextMode === 'accent' ||
+                (headerTextMode === 'auto' && setting('header', 'clear') === 'solid') ?
+                headerColor.ink : '#f4f7fb';
+        var headerLineColor = palettes[setting('header_line_color', 'cyan')] || palettes.cyan;
+        var headerHeight = headerHeights[setting('header_height', 'standard')] || headerHeights.standard;
+        var headerActions = setting('header_actions', 'subtle');
+        var cornerColor = palettes[setting('corner_color', 'mint')] || palettes.mint;
+        var cornerWidth = cornerWidths[setting('corner_width', 'standard')] || cornerWidths.standard;
         var shapeKey = setting('shape', setting('rounded', true) ? 'soft' : 'square');
         var shape = shapes[shapeKey] || shapes.soft;
-        var line = 'rgba(207, 224, 240, 0.14)';
         var menuLook = setting('menu_look', 'pill');
         var focusStyles = setting('focus', true) ? `
             .selector.focus:not(.card):not(.menu__item),
@@ -149,59 +214,77 @@
             .menu__item.traverse,
             .menu__item.hover {
                 background-color: transparent !important;
-                color: ${palette.accent} !important;
-                border-left: 0.28em solid ${palette.accent};
+                color: ${menuFocusColor.accent} !important;
+                border-left: 0.28em solid ${menuFocusColor.accent};
             }
 
             .menu__item.focus .menu__ico,
             .menu__item.traverse .menu__ico,
             .menu__item.hover .menu__ico {
-                color: ${palette.accent} !important;
+                color: ${menuFocusColor.accent} !important;
             }
         ` : menuLook === 'soft' ? `
             .menu__item.focus,
             .menu__item.traverse,
             .menu__item.hover {
                 background-color: ${background.soft} !important;
-                color: ${palette.accent} !important;
-                border-left: 0.28em solid ${palette.accent};
+                color: ${menuFocusColor.accent} !important;
+                border-left: 0.28em solid ${menuFocusColor.accent};
             }
 
             .menu__item.focus .menu__ico,
             .menu__item.traverse .menu__ico,
             .menu__item.hover .menu__ico {
-                color: ${palette.accent} !important;
+                color: ${menuFocusColor.accent} !important;
             }
         ` : `
             .menu__item.focus,
             .menu__item.traverse,
             .menu__item.hover {
-                background-color: ${palette.accent} !important;
-                color: ${palette.ink} !important;
-                border-left: 0.28em solid ${palette.accent};
+                background-color: ${menuFocusColor.accent} !important;
+                color: ${menuFocusColor.ink} !important;
+                border-left: 0.28em solid ${menuFocusColor.accent};
             }
 
             .menu__item.focus .menu__ico,
             .menu__item.traverse .menu__ico,
             .menu__item.hover .menu__ico {
-                color: ${palette.ink} !important;
+                color: ${menuFocusColor.ink} !important;
             }
         `) : '';
         var headerStyle = setting('header', 'clear');
-        var headerStyles = headerStyle === 'solid' ? `
+        var headerActionsStyle = headerActions === 'chips' ? `
+            .head__action {
+                background-color: ${rgba(headerColor.accent, headerOpacity)} !important;
+                border-radius: ${shape.control};
+            }
+        ` : headerActions === 'plain' ? `
+            .head__action {
+                background-color: transparent !important;
+                border-radius: 0;
+            }
+        ` : '';
+        var headerStyles = (headerStyle === 'solid' ? `
             .head {
-                background-color: ${background.panel} !important;
-                border-bottom: 1px solid ${line};
+                background-color: ${rgba(headerColor.accent, headerOpacity)} !important;
+                border-bottom: 1px solid ${headerLineColor.accent};
             }
         ` : headerStyle === 'line' ? `
             .head {
                 background-color: ${surface} !important;
-                border-bottom: 1px solid ${palette.accent};
+                border-bottom: 1px solid ${headerLineColor.accent};
             }
         ` : `
             .head {
                 background-color: transparent !important;
                 border-bottom: 1px solid transparent;
+            }
+        `) + headerActionsStyle;
+        var posterBackdropStyles = setting('poster_backdrop', false) ? '' : `
+            .background__one,
+            .background__two,
+            .background__fade {
+                display: none !important;
             }
         `;
         var cardInfoStyles = setting('card_info', true) ? '' : `
@@ -291,6 +374,8 @@
                 background-color: ${background.bg};
             }
 
+            ${posterBackdropStyles}
+
             .head,
             .selectbox,
             .selectbox__content,
@@ -307,6 +392,9 @@
 
             .menu {
                 background-color: ${menuSurface} !important;
+                width: ${menuWidth};
+                border-right: 1px solid ${menuBorder};
+                box-shadow: ${menuShadow};
             }
 
             .settings__content,
@@ -324,6 +412,16 @@
 
             .head {
                 border-bottom: 1px solid ${line};
+                color: ${headerTextColor};
+                font-size: ${headerHeight};
+            }
+
+            .head__title {
+                color: ${headerTextColor};
+            }
+
+            .head__action {
+                color: ${headerTextColor};
             }
 
             .head__title,
@@ -343,6 +441,14 @@
             .menu__text,
             .menu__ico {
                 color: ${menuTextColor};
+            }
+
+            .menu__ico {
+                font-size: ${menuIconSize};
+            }
+
+            .menu__item {
+                border-bottom: ${setting('menu_dividers', false) ? '1px solid ' + line : '0'};
             }
 
             .items-line__head {
@@ -403,7 +509,7 @@
             .card.focus .card__view::after,
             .card.hover .card__view::after,
             .torrent-item.focus::after {
-                border-color: ${palette.accent};
+                border: ${cornerWidth} solid ${cornerColor.accent};
                 border-radius: ${shape.focus};
             }
 
@@ -481,6 +587,7 @@
     }
 
     function render() {
+        applyPosterQuality();
         if (!style) {
             style = document.createElement('style');
             style.id = styleId;
@@ -517,6 +624,26 @@
             lcu_size: { en: 'Interface size', ru: 'Размер интерфейса' },
             lcu_menu: { en: 'Menu spacing', ru: 'Интервалы меню' },
             lcu_menu_background: { en: 'Main menu background', ru: 'Фон главного меню' },
+            lcu_menu_color: { en: 'Main menu color', ru: 'Цвет главного меню' },
+            lcu_menu_opacity: { en: 'Main menu color strength', ru: 'Насыщенность цвета меню' },
+            lcu_menu_text_color: { en: 'Main menu text color', ru: 'Цвет текста меню' },
+            lcu_menu_line: { en: 'Main menu border', ru: 'Граница главного меню' },
+            lcu_menu_line_color: { en: 'Main menu border color', ru: 'Цвет границы меню' },
+            lcu_menu_focus_color: { en: 'Main menu focus color', ru: 'Цвет выделения меню' },
+            lcu_menu_width: { en: 'Main menu width', ru: 'Ширина главного меню' },
+            lcu_menu_icon_size: { en: 'Main menu icon size', ru: 'Размер значков меню' },
+            lcu_menu_shadow: { en: 'Main menu shadow', ru: 'Тень главного меню' },
+            lcu_menu_dividers: { en: 'Main menu dividers', ru: 'Разделители пунктов меню' },
+            lcu_header_color: { en: 'Top panel color', ru: 'Цвет верхней панели' },
+            lcu_header_opacity: { en: 'Top panel color strength', ru: 'Насыщенность верхней панели' },
+            lcu_header_text_color: { en: 'Top panel text color', ru: 'Цвет текста верхней панели' },
+            lcu_header_line_color: { en: 'Top panel line color', ru: 'Цвет линии верхней панели' },
+            lcu_header_height: { en: 'Top panel size', ru: 'Размер верхней панели' },
+            lcu_header_actions: { en: 'Top panel buttons', ru: 'Кнопки верхней панели' },
+            lcu_corner_color: { en: 'Poster focus-corner color', ru: 'Цвет углов выделения постера' },
+            lcu_corner_width: { en: 'Poster focus-corner thickness', ru: 'Толщина углов выделения' },
+            lcu_poster_quality: { en: 'Poster image quality', ru: 'Качество постеров' },
+            lcu_poster_backdrop: { en: 'Poster-colored home background', ru: 'Фон из цветов постеров' },
             lcu_focus: { en: 'Accent focus highlight', ru: 'Цветовая подсветка фокуса' },
             lcu_background_hint: { en: 'Choose the dark background used across the app.', ru: 'Выберите темный фон для приложения.' },
             lcu_size_hint: { en: 'Increase text and controls for easier viewing.', ru: 'Увеличить текст и элементы управления.' },
@@ -526,6 +653,26 @@
             lcu_menu_background_theme: { en: 'Use selected background theme', ru: 'Использовать выбранную цветовую тему' },
             lcu_menu_background_accent: { en: 'Use selected accent color', ru: 'Использовать цвет акцента' },
             lcu_menu_background_transparent: { en: 'Transparent', ru: 'Прозрачный' },
+            lcu_menu_color_hint: { en: 'Choose an independent color for the main menu.', ru: 'Выберите отдельный цвет главного меню.' },
+            lcu_menu_opacity_hint: { en: 'Adjust the opacity when the custom menu color is selected.', ru: 'Настройте прозрачность собственного цвета меню.' },
+            lcu_menu_text_color_hint: { en: 'Set the main menu label color.', ru: 'Выберите цвет надписей главного меню.' },
+            lcu_menu_line_hint: { en: 'Show a subtle or colored divider at the menu edge.', ru: 'Показывать тонкую или цветную границу меню.' },
+            lcu_menu_line_color_hint: { en: 'Pick the main menu divider color.', ru: 'Выберите цвет границы меню.' },
+            lcu_menu_focus_color_hint: { en: 'Set the focused menu item color independently.', ru: 'Настройте цвет выбранного пункта меню отдельно.' },
+            lcu_menu_width_hint: { en: 'Choose a compact, standard, or wide menu.', ru: 'Выберите компактную, обычную или широкую ширину меню.' },
+            lcu_menu_icon_size_hint: { en: 'Adjust the size of navigation icons.', ru: 'Настройте размер значков навигации.' },
+            lcu_menu_shadow_hint: { en: 'Set the menu edge shadow.', ru: 'Настройте тень по краю меню.' },
+            lcu_menu_dividers_hint: { en: 'Show separators between main menu items.', ru: 'Показывать линии между пунктами меню.' },
+            lcu_header_color_hint: { en: 'Choose the top panel color independently.', ru: 'Выберите отдельный цвет верхней панели.' },
+            lcu_header_opacity_hint: { en: 'Adjust the top panel color transparency.', ru: 'Настройте прозрачность цвета верхней панели.' },
+            lcu_header_text_color_hint: { en: 'Choose the top panel text and icon color.', ru: 'Выберите цвет текста и значков верхней панели.' },
+            lcu_header_line_color_hint: { en: 'Choose the top panel divider color.', ru: 'Выберите цвет разделительной линии верхней панели.' },
+            lcu_header_height_hint: { en: 'Adjust the top panel scale.', ru: 'Настройте размер верхней панели.' },
+            lcu_header_actions_hint: { en: 'Choose plain or colored top panel buttons.', ru: 'Выберите обычные или цветные кнопки верхней панели.' },
+            lcu_corner_color_hint: { en: 'Choose the focused poster corner color, separate from the main accent.', ru: 'Выберите цвет углов постера отдельно от основного акцента.' },
+            lcu_corner_width_hint: { en: 'Set the thickness of the focused poster outline.', ru: 'Настройте толщину рамки выбранного постера.' },
+            lcu_poster_quality_hint: { en: 'Use Lampa maximum poster quality (w500). New posters use the setting; reload to refresh existing ones.', ru: 'Максимальное качество постеров Lampa (w500). Для обновления уже загруженных постеров перезапустите приложение.' },
+            lcu_poster_backdrop_hint: { en: 'Enable the dynamic background made from the focused poster. Off keeps your chosen theme color.', ru: 'Включите динамический фон из выбранного постера. Если выключено, используется выбранная цветовая тема.' },
             lcu_focus_hint: { en: 'Use the selected accent on focused controls.', ru: 'Подсвечивать выбранные элементы цветом акцента.' },
             lcu_surface: { en: 'Surface transparency', ru: 'Прозрачность элементов' },
             lcu_surface_hint: { en: 'Choose transparent, lightly tinted, or solid surfaces. Settings stay opaque.', ru: 'Выберите прозрачные, полупрозрачные или плотные панели. Настройки остаются непрозрачными.' },
@@ -585,6 +732,23 @@
             lcu_amethyst: { en: 'Amethyst', ru: 'Аметист' },
             lcu_copper: { en: 'Copper', ru: 'Медный' },
             lcu_charcoal: { en: 'Charcoal', ru: 'Угольный' },
+            lcu_white: { en: 'White', ru: 'Белый' },
+            lcu_dark: { en: 'Dark', ru: 'Темный' },
+            lcu_selected_color: { en: 'Selected color', ru: 'Выбранный цвет' },
+            lcu_auto_contrast: { en: 'Automatic contrast', ru: 'Автоматический контраст' },
+            lcu_none: { en: 'None', ru: 'Нет' },
+            lcu_small: { en: 'Small', ru: 'Маленький' },
+            lcu_wide: { en: 'Wide', ru: 'Широкий' },
+            lcu_subtle_line: { en: 'Subtle line', ru: 'Тонкая линия' },
+            lcu_color_line: { en: 'Colored line', ru: 'Цветная линия' },
+            lcu_opaque: { en: 'Opaque', ru: 'Непрозрачный' },
+            lcu_strong: { en: 'Strong', ru: 'Насыщенный' },
+            lcu_thin: { en: 'Thin', ru: 'Тонкая' },
+            lcu_bold: { en: 'Thick', ru: 'Толстая' },
+            lcu_chips: { en: 'Colored buttons', ru: 'Цветные кнопки' },
+            lcu_plain: { en: 'Plain buttons', ru: 'Обычные кнопки' },
+            lcu_high_quality: { en: 'Maximum (w500)', ru: 'Максимальное (w500)' },
+            lcu_standard_quality: { en: 'Standard (w300)', ru: 'Стандартное (w300)' },
             lcu_normal: { en: 'Standard', ru: 'Обычный' },
             lcu_large: { en: 'Large', ru: 'Крупный' },
             lcu_xlarge: { en: 'Extra large', ru: 'Очень крупный' },
@@ -622,7 +786,10 @@
                 component: component,
                 param: param,
                 field: fieldData,
-                onChange: render
+                onChange: name === 'poster_quality' ? function () {
+                    applyPosterQuality();
+                    render();
+                } : render
             });
         }
 
@@ -685,8 +852,78 @@
             surface: Lampa.Lang.translate('lcu_menu_background_surface'),
             theme: Lampa.Lang.translate('lcu_menu_background_theme'),
             accent: Lampa.Lang.translate('lcu_menu_background_accent'),
+            custom: Lampa.Lang.translate('lcu_selected_color'),
             transparent: Lampa.Lang.translate('lcu_menu_background_transparent')
         });
+        addParam('menu_color', 'select', 'blue', 'menu_color', colorOptions());
+        addParam('menu_opacity', 'select', 'opaque', 'menu_opacity', {
+            subtle: Lampa.Lang.translate('lcu_subtle'),
+            strong: Lampa.Lang.translate('lcu_strong'),
+            opaque: Lampa.Lang.translate('lcu_opaque')
+        });
+        addParam('menu_text_color', 'select', 'auto', 'menu_text_color', {
+            auto: Lampa.Lang.translate('lcu_auto_contrast'),
+            light: Lampa.Lang.translate('lcu_white'),
+            dark: Lampa.Lang.translate('lcu_dark'),
+            accent: Lampa.Lang.translate('lcu_selected_color')
+        });
+        addParam('menu_line', 'select', 'subtle', 'menu_line', {
+            none: Lampa.Lang.translate('lcu_none'),
+            subtle: Lampa.Lang.translate('lcu_subtle_line'),
+            accent: Lampa.Lang.translate('lcu_color_line')
+        });
+        addParam('menu_line_color', 'select', 'cyan', 'menu_line_color', colorOptions());
+        addParam('menu_focus_color', 'select', 'mint', 'menu_focus_color', colorOptions());
+        addParam('menu_width', 'select', 'standard', 'menu_width', {
+            compact: Lampa.Lang.translate('lcu_compact'),
+            standard: Lampa.Lang.translate('lcu_normal'),
+            wide: Lampa.Lang.translate('lcu_wide')
+        });
+        addParam('menu_icon_size', 'select', 'standard', 'menu_icon_size', {
+            small: Lampa.Lang.translate('lcu_small'),
+            standard: Lampa.Lang.translate('lcu_normal'),
+            large: Lampa.Lang.translate('lcu_large')
+        });
+        addParam('menu_shadow', 'select', 'soft', 'menu_shadow', {
+            none: Lampa.Lang.translate('lcu_none'),
+            soft: Lampa.Lang.translate('lcu_subtle'),
+            strong: Lampa.Lang.translate('lcu_strong')
+        });
+        addParam('menu_dividers', 'trigger', false, 'menu_dividers');
+        addParam('header_color', 'select', 'blue', 'header_color', colorOptions());
+        addParam('header_opacity', 'select', 'opaque', 'header_opacity', {
+            subtle: Lampa.Lang.translate('lcu_subtle'),
+            strong: Lampa.Lang.translate('lcu_strong'),
+            opaque: Lampa.Lang.translate('lcu_opaque')
+        });
+        addParam('header_text_color', 'select', 'auto', 'header_text_color', {
+            auto: Lampa.Lang.translate('lcu_auto_contrast'),
+            light: Lampa.Lang.translate('lcu_white'),
+            dark: Lampa.Lang.translate('lcu_dark'),
+            accent: Lampa.Lang.translate('lcu_selected_color')
+        });
+        addParam('header_line_color', 'select', 'cyan', 'header_line_color', colorOptions());
+        addParam('header_height', 'select', 'standard', 'header_height', {
+            compact: Lampa.Lang.translate('lcu_compact'),
+            standard: Lampa.Lang.translate('lcu_normal'),
+            tall: Lampa.Lang.translate('lcu_large')
+        });
+        addParam('header_actions', 'select', 'subtle', 'header_actions', {
+            subtle: Lampa.Lang.translate('lcu_subtle'),
+            chips: Lampa.Lang.translate('lcu_chips'),
+            plain: Lampa.Lang.translate('lcu_plain')
+        });
+        addParam('corner_color', 'select', 'mint', 'corner_color', colorOptions());
+        addParam('corner_width', 'select', 'standard', 'corner_width', {
+            thin: Lampa.Lang.translate('lcu_thin'),
+            standard: Lampa.Lang.translate('lcu_normal'),
+            bold: Lampa.Lang.translate('lcu_bold')
+        });
+        addParam('poster_quality', 'select', 'high', 'poster_quality', {
+            high: Lampa.Lang.translate('lcu_high_quality'),
+            standard: Lampa.Lang.translate('lcu_standard_quality')
+        });
+        addParam('poster_backdrop', 'trigger', false, 'poster_backdrop');
         addParam('size', 'select', 'normal', 'size', {
             normal: Lampa.Lang.translate('lcu_normal'),
             large: Lampa.Lang.translate('lcu_large'),
