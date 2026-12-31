@@ -27,9 +27,9 @@
         teal: { accent: '#51e6d0', ink: '#102622' }
     };
     var backgrounds = {
-        midnight: { bg: '#090d15', panel: '#111925', rgb: '15, 24, 39' },
-        oled: { bg: '#030405', panel: '#0b0d10', rgb: '8, 10, 14' },
-        plum: { bg: '#100a18', panel: '#1a1225', rgb: '27, 17, 39' }
+        midnight: { bg: '#090d15', panel: '#111925', soft: '#182332', rgb: '15, 24, 39' },
+        oled: { bg: '#030405', panel: '#0b0d10', soft: '#15191e', rgb: '8, 10, 14' },
+        plum: { bg: '#100a18', panel: '#1a1225', soft: '#241932', rgb: '27, 17, 39' }
     };
     var sizes = {
         normal: '16px',
@@ -111,6 +111,45 @@
                 fill: currentColor;
             }
         ` : '';
+        var settingsStyles = `
+            body.settings--open .settings__content,
+            body.settings--open .settings-input__content,
+            body.settings--open .selectbox,
+            body.settings--open .selectbox__content,
+            body.settings--open .modal,
+            body.settings--open .modal__content,
+            body.settings--open .modal__body {
+                background-color: ${background.panel} !important;
+                color: #f4f7fb;
+            }
+
+            body.settings--open .settings__content .settings-param,
+            body.settings--open .settings__content .settings-folder,
+            body.settings--open .settings__content .settings-param-title,
+            body.settings--open .settings__content .settings-param-text,
+            body.settings--open .settings__content .settings-param__label,
+            body.settings--open .settings-input__bar,
+            body.settings--open .settings-input__keypad .hg-button,
+            body.settings--open .selectbox-item,
+            body.settings--open .selectbox__item,
+            body.settings--open .modal__button,
+            body.settings--open .button {
+                background-color: ${background.soft} !important;
+                color: #f4f7fb;
+            }
+
+            body.settings--open .settings-param__descr,
+            body.settings--open .selectbox-item__subtitle {
+                color: #d0d8e2;
+            }
+
+            body.settings--open .settings-input__bar,
+            body.settings--open .settings-input__content input,
+            body.settings--open .settings-input__content textarea {
+                border: 1px solid ${line};
+                color: #f4f7fb;
+            }
+        `;
         var playerStyles = setting('player', true) ? `
             .player-panel__body {
                 background-color: ${surface};
@@ -303,6 +342,7 @@
                 border-color: ${palette.accent};
             }
 
+            ${settingsStyles}
             ${focusStyles}
             ${playerStyles}
         `;
