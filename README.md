@@ -1,6 +1,6 @@
 # Lampa Cinema UI
 
-A lightweight, TV-friendly visual refresh for Lampa's navigation, home cards, details, settings, search, dialogs, torrent lists, and player. It uses one inline stylesheet and does not load external assets, poll the page, or add animation loops.
+A lightweight Lampa visual redesign with transparent app surfaces and an opaque settings panel. It styles navigation, cards, details, menus, search, dialogs, lists, and player controls without external assets, polling, or blur effects.
 
 ## Install
 
@@ -8,6 +8,6 @@ Add this URL in Lampa's **Settings → Extensions → Add plugin**:
 
 `https://cdn.jsdelivr.net/gh/bbbbnfhfbrvfv/lampa_premium777@main/Larry_ua.js`
 
-Open **Settings → Cinema UI** to customize the theme: enable or disable it, choose an accent and dark background, set interface size and menu spacing, toggle rounded posters and focus highlights, or style the player controls.
+Open **Settings → Cinema UI** to choose from 20 accent colors, three dark backdrops, transparent/tinted/solid surfaces, three interface sizes, menu spacing, corner styles, focus highlighting, and player styling. The settings panel stays opaque.
 
-The plugin only changes presentation; it does not replace Lampa navigation or playback behavior.
+The plugin changes presentation only; it does not replace Lampa navigation or playback behavior.
