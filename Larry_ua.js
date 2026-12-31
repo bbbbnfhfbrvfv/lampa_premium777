@@ -126,6 +126,15 @@
         }
     }
 
+    function applyCardQuality() {
+        if (window.Lampa && Lampa.Storage && Lampa.Storage.set) {
+            var enabled = !!setting('show_source_quality', true);
+            if (!Lampa.Storage.field || Lampa.Storage.field('card_quality') !== enabled) {
+                Lampa.Storage.set('card_quality', enabled);
+            }
+        }
+    }
+
     function buildCss() {
         var palette = palettes[setting('accent', 'mint')] || palettes.mint;
         var background = backgrounds[setting('background', 'midnight')] || backgrounds.midnight;
@@ -574,6 +583,22 @@
                 color: #f4f7fb;
             }
 
+            .card__quality {
+                z-index: 3;
+                padding: 0.35em 0.65em;
+                border: 1px solid ${cornerColor.accent};
+                border-radius: ${shape.control};
+                background-color: ${palette.accent} !important;
+                color: ${palette.ink} !important;
+                font-size: 0.85em;
+                font-weight: 700;
+                box-shadow: 0 0.15em 0.6em rgba(0, 0, 0, 0.4);
+            }
+
+            .card__quality > div {
+                color: ${palette.ink} !important;
+            }
+
             .card__age,
             .full-start__title-original,
             .full-start__descr,
@@ -646,6 +671,7 @@
 
     function render() {
         applyPosterQuality();
+        applyCardQuality();
         if (!style) {
             style = document.createElement('style');
             style.id = styleId;
@@ -701,6 +727,7 @@
             lcu_corner_color: { en: 'Poster focus-corner color', ru: 'Цвет углов выделения постера' },
             lcu_corner_width: { en: 'Poster focus-corner thickness', ru: 'Толщина углов выделения' },
             lcu_poster_quality: { en: 'Poster image quality', ru: 'Качество постеров' },
+            lcu_show_source_quality: { en: 'Show plugin quality on movie posters', ru: 'Показывать качество источника на постерах' },
             lcu_poster_backdrop: { en: 'Poster-colored home background', ru: 'Фон из цветов постеров' },
             lcu_focus: { en: 'Accent focus highlight', ru: 'Цветовая подсветка фокуса' },
             lcu_background_hint: { en: 'Choose the dark background used across the app.', ru: 'Выберите темный фон для приложения.' },
@@ -730,6 +757,7 @@
             lcu_corner_color_hint: { en: 'Choose the focused poster corner color, separate from the main accent.', ru: 'Выберите цвет углов постера отдельно от основного акцента.' },
             lcu_corner_width_hint: { en: 'Set the thickness of the focused poster outline.', ru: 'Настройте толщину рамки выбранного постера.' },
             lcu_poster_quality_hint: { en: 'Use Lampa maximum poster quality (w500). New posters use the setting; reload to refresh existing ones.', ru: 'Максимальное качество постеров Lampa (w500). Для обновления уже загруженных постеров перезапустите приложение.' },
+            lcu_show_source_quality_hint: { en: 'Show quality labels supplied by your plugins on movie cards. A label appears only when a provider includes quality data for that movie.', ru: 'Показывать метки качества, переданные плагинами для фильма. Метка появится только если источник предоставляет данные о качестве.' },
             lcu_poster_backdrop_hint: { en: 'Enable the dynamic background made from the focused poster. Off keeps your chosen theme color.', ru: 'Включите динамический фон из выбранного постера. Если выключено, используется выбранная цветовая тема.' },
             lcu_focus_hint: { en: 'Use the selected accent on focused controls.', ru: 'Подсвечивать выбранные элементы цветом акцента.' },
             lcu_surface: { en: 'Surface transparency', ru: 'Прозрачность элементов' },
@@ -846,6 +874,9 @@
                 field: fieldData,
                 onChange: name === 'poster_quality' ? function () {
                     applyPosterQuality();
+                    render();
+                } : name === 'show_source_quality' ? function () {
+                    applyCardQuality();
                     render();
                 } : render
             });
@@ -981,6 +1012,7 @@
             high: Lampa.Lang.translate('lcu_high_quality'),
             standard: Lampa.Lang.translate('lcu_standard_quality')
         });
+        addParam('show_source_quality', 'trigger', true, 'show_source_quality');
         addParam('poster_backdrop', 'trigger', false, 'poster_backdrop');
         addParam('size', 'select', 'normal', 'size', {
             normal: Lampa.Lang.translate('lcu_normal'),
