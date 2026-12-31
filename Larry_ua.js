@@ -332,6 +332,63 @@
                 color: #f4f7fb;
             }
         `;
+        var settingsPreviewStyles = `
+            body.settings--open .settings__content .settings-param[data-name="lcu_accent"] .settings-param__value::before {
+                background-color: ${palette.accent};
+            }
+
+            body.settings--open .settings__content .settings-param[data-name="lcu_background"] .settings-param__value::before {
+                background-color: ${background.panel};
+            }
+
+            body.settings--open .settings__content .settings-param[data-name="lcu_menu_background"] .settings-param__value::before {
+                background-color: ${menuSurface};
+            }
+
+            body.settings--open .settings__content .settings-param[data-name="lcu_menu_color"] .settings-param__value::before {
+                background-color: ${menuColor.accent};
+            }
+
+            body.settings--open .settings__content .settings-param[data-name="lcu_menu_focus_color"] .settings-param__value::before {
+                background-color: ${menuFocusColor.accent};
+            }
+
+            body.settings--open .settings__content .settings-param[data-name="lcu_menu_line_color"] .settings-param__value::before {
+                background-color: ${menuLineColor.accent};
+            }
+
+            body.settings--open .settings__content .settings-param[data-name="lcu_header_color"] .settings-param__value::before {
+                background-color: ${headerColor.accent};
+            }
+
+            body.settings--open .settings__content .settings-param[data-name="lcu_header_line_color"] .settings-param__value::before {
+                background-color: ${headerLineColor.accent};
+            }
+
+            body.settings--open .settings__content .settings-param[data-name="lcu_corner_color"] .settings-param__value::before {
+                background-color: ${cornerColor.accent};
+            }
+
+            body.settings--open .settings__content .settings-param[data-name="lcu_accent"] .settings-param__value::before,
+            body.settings--open .settings__content .settings-param[data-name="lcu_background"] .settings-param__value::before,
+            body.settings--open .settings__content .settings-param[data-name="lcu_menu_background"] .settings-param__value::before,
+            body.settings--open .settings__content .settings-param[data-name="lcu_menu_color"] .settings-param__value::before,
+            body.settings--open .settings__content .settings-param[data-name="lcu_menu_focus_color"] .settings-param__value::before,
+            body.settings--open .settings__content .settings-param[data-name="lcu_menu_line_color"] .settings-param__value::before,
+            body.settings--open .settings__content .settings-param[data-name="lcu_header_color"] .settings-param__value::before,
+            body.settings--open .settings__content .settings-param[data-name="lcu_header_line_color"] .settings-param__value::before,
+            body.settings--open .settings__content .settings-param[data-name="lcu_corner_color"] .settings-param__value::before {
+                content: '';
+                display: inline-block;
+                width: 1em;
+                height: 1em;
+                margin-right: 0.55em;
+                border: 1px solid rgba(255, 255, 255, 0.58);
+                border-radius: ${shape.control};
+                vertical-align: middle;
+                box-sizing: border-box;
+            }
+        `;
         var playerStyles = setting('player', true) ? `
             .player-panel__body {
                 background-color: ${surface};
@@ -579,6 +636,7 @@
 
             ${cardInfoStyles}
             ${settingsStyles}
+            ${settingsPreviewStyles}
             ${focusStyles}
             ${menuStyles}
             ${headerStyles}

@@ -10,6 +10,8 @@ Add this URL in Lampa's **Settings → Extensions → Add plugin**:
 
 Open **Settings → Cinema UI** for 20 additional controls covering independent main-menu and top-panel colors, opacity, borders, spacing, icons, shadows, poster-focus corner color and thickness, and the poster-colored backdrop. The app background can stay on your selected theme instead of using colors from the focused poster. Existing options include 20 accent colors and 30 dark background themes.
 
+Color settings show a live swatch next to the selected value inside Settings, so you can preview the accent, background, menu, header, and focus-corner colors without leaving the settings screen.
+
 Poster quality defaults to Lampa's highest standard TMDB size (`w500`); changing it updates Lampa's poster-quality setting. Reload the app to refresh posters already on screen.
 
 The plugin changes presentation only; it does not replace Lampa navigation or playback behavior.
