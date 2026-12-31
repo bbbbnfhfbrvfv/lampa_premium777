@@ -91,6 +91,41 @@
         soft: { card: '0.7em', control: '0.55em', focus: '1em' },
         round: { card: '1.1em', control: '0.9em', focus: '1.4em' }
     };
+    var colorSettingNames = {
+        accent: true,
+        background: true,
+        menu_background: true,
+        menu_color: true,
+        menu_focus_color: true,
+        menu_line_color: true,
+        header_color: true,
+        header_line_color: true,
+        corner_color: true,
+        surface_color: true,
+        focus_color: true,
+        row_title_color: true,
+        card_title_color: true,
+        badge_color: true,
+        divider_color: true
+    };
+    var colorSettingDefaults = {
+        accent: 'mint',
+        background: 'midnight',
+        menu_background: 'surface',
+        menu_color: 'blue',
+        menu_focus_color: 'mint',
+        menu_line_color: 'cyan',
+        header_color: 'blue',
+        header_line_color: 'cyan',
+        corner_color: 'mint',
+        surface_color: 'theme',
+        focus_color: 'accent',
+        row_title_color: 'default',
+        card_title_color: 'default',
+        badge_color: 'accent',
+        divider_color: 'default'
+    };
+    var activeColorSetting = '';
 
     function setting(name, fallback) {
         if (window.Lampa && Lampa.Storage && Lampa.Storage.field) {
@@ -108,6 +143,92 @@
             }
         }
         return options;
+    }
+
+    function colorOptionsWith(key, labelKey) {
+        var options = {};
+        options[key] = Lampa.Lang.translate(labelKey);
+        var colors = colorOptions();
+        for (var name in colors) {
+            if (Object.prototype.hasOwnProperty.call(colors, name)) options[name] = colors[name];
+        }
+        return options;
+    }
+
+    function optionPreviewColor(name, value) {
+        if (palettes[value]) return palettes[value].accent;
+        if (backgrounds[value]) return backgrounds[value].panel;
+        if (name === 'menu_background') {
+            if (value === 'theme') {
+                return (backgrounds[setting('background', 'midnight')] || backgrounds.midnight).panel;
+            }
+            if (value === 'accent') return (palettes[setting('accent', 'mint')] || palettes.mint).accent;
+            if (value === 'custom') {
+                var customMenuColor = palettes[setting('menu_color', 'blue')] || palettes.blue;
+                var customMenuOpacity = menuOpacities[setting('menu_opacity', 'opaque')] || menuOpacities.opaque;
+                return rgba(customMenuColor.accent, customMenuOpacity);
+            }
+            if (value === 'surface') {
+                var surfaceLevel = surfaceOpacity[setting('surface', 'clear')];
+                if (!surfaceLevel) return 'transparent';
+                var selectedSurfaceColor = palettes[setting('surface_color', 'theme')];
+                if (selectedSurfaceColor) return rgba(selectedSurfaceColor.accent, surfaceLevel);
+                var selectedBackground = backgrounds[setting('background', 'midnight')] || backgrounds.midnight;
+                return 'rgba(' + selectedBackground.rgb + ', ' + surfaceLevel + ')';
+            }
+            if (value === 'transparent') return 'transparent';
+        }
+        if (name === 'surface_color' && value === 'theme') {
+            return (backgrounds[setting('background', 'midnight')] || backgrounds.midnight).panel;
+        }
+        if (name === 'focus_color' && value === 'accent') {
+            return (palettes[setting('accent', 'mint')] || palettes.mint).accent;
+        }
+        if ((name === 'row_title_color' || name === 'card_title_color' || name === 'divider_color') &&
+            value === 'default') {
+            return name === 'divider_color' ? 'rgba(207, 224, 240, 0.14)' : '#f4f7fb';
+        }
+        if (name === 'badge_color' && value === 'accent') {
+            return (palettes[setting('accent', 'mint')] || palettes.mint).accent;
+        }
+        if (name === 'surface' && value === 'clear') return 'transparent';
+        return '';
+    }
+
+    function installColorPickerPreviews() {
+        if (!Lampa.Select || !Lampa.Select.show || window.lcu_color_picker_wrapped) return;
+        window.lcu_color_picker_wrapped = true;
+        document.addEventListener('keydown', function () {
+            var focused = document.querySelector('.settings-param.focus[data-name^="lcu_"]');
+            var name = focused && focused.getAttribute('data-name').slice(4);
+            activeColorSetting = colorSettingNames[name] ? name : '';
+        }, true);
+        document.addEventListener('pointerdown', function (event) {
+            var row = event.target.closest && event.target.closest('.settings-param[data-name^="lcu_"]');
+            var name = row && row.getAttribute('data-name').slice(4);
+            activeColorSetting = colorSettingNames[name] ? name : '';
+        }, true);
+        var show = Lampa.Select.show;
+        Lampa.Select.show = function (options) {
+            var colorSetting = activeColorSetting;
+            activeColorSetting = '';
+            if (colorSetting && options && options.items && Lampa.Template && Lampa.Template.get) {
+                options.items.forEach(function (item) {
+                    var color = optionPreviewColor(colorSetting, item.value);
+                    if (!color) return;
+                    var html = Lampa.Template.get('selectbox_item', item);
+                    var title = html && html.find && html.find('.selectbox-item__title');
+                    if (!title || !title.length) return;
+                    var swatch = document.createElement('span');
+                    swatch.className = 'lcu-color-option-preview';
+                    swatch.style.backgroundColor = color;
+                    title.prepend(swatch);
+                    item.html = html;
+                });
+            }
+            activeColorSetting = '';
+            return show.apply(this, arguments);
+        };
     }
 
     function rgba(hex, opacity) {
@@ -143,11 +264,27 @@
         var cardWidth = cardSizes[setting('card_size', 'standard')] || cardSizes.standard;
         var opacity = surfaceOpacity[setting('surface', 'clear')];
         if (opacity === undefined) opacity = surfaceOpacity.clear;
-        var surface = opacity ? 'rgba(' + background.rgb + ', ' + opacity + ')' : 'transparent';
+        var surfaceColorChoice = setting('surface_color', 'theme');
+        var surfaceColor = palettes[surfaceColorChoice];
+        var surfaceRgb = surfaceColor ?
+            parseInt(surfaceColor.accent.substr(1, 2), 16) + ', ' +
+            parseInt(surfaceColor.accent.substr(3, 2), 16) + ', ' +
+            parseInt(surfaceColor.accent.substr(5, 2), 16) : background.rgb;
+        var surface = opacity ? 'rgba(' + surfaceRgb + ', ' + opacity + ')' : 'transparent';
         var menuBackgroundMode = setting('menu_background', 'surface');
         var menuColor = palettes[setting('menu_color', 'blue')] || palettes.blue;
         var menuOpacity = menuOpacities[setting('menu_opacity', 'opaque')] || menuOpacities.opaque;
-        var line = 'rgba(207, 224, 240, 0.14)';
+        var dividerColorChoice = setting('divider_color', 'default');
+        var dividerColor = palettes[dividerColorChoice];
+        var line = dividerColor ? rgba(dividerColor.accent, 0.38) : 'rgba(207, 224, 240, 0.14)';
+        var focusColorChoice = setting('focus_color', 'accent');
+        var focusColor = focusColorChoice === 'accent' ? palette : palettes[focusColorChoice] || palette;
+        var rowTitleChoice = setting('row_title_color', 'default');
+        var rowTitleColor = palettes[rowTitleChoice] ? palettes[rowTitleChoice].accent : '#f4f7fb';
+        var cardTitleChoice = setting('card_title_color', 'default');
+        var cardTitleColor = palettes[cardTitleChoice] ? palettes[cardTitleChoice].accent : '#f4f7fb';
+        var badgeColorChoice = setting('badge_color', 'accent');
+        var badgeColor = badgeColorChoice === 'accent' ? palette : palettes[badgeColorChoice] || palette;
         var menuSurface = menuBackgroundMode === 'theme' ? background.panel :
             menuBackgroundMode === 'accent' ? palette.accent :
                 menuBackgroundMode === 'custom' ? rgba(menuColor.accent, menuOpacity) :
@@ -201,8 +338,8 @@
             .torrent-serial.focus,
             .menu-edit-list__move.focus,
             .menu-edit-list__toggle.focus {
-                background-color: ${palette.accent} !important;
-                color: ${palette.ink} !important;
+                background-color: ${focusColor.accent} !important;
+                color: ${focusColor.ink} !important;
             }
 
             .settings-param.focus *,
@@ -214,7 +351,7 @@
             .head__action.focus svg,
             .search__mic.focus svg,
             .search-history-list.focus svg {
-                color: ${palette.ink} !important;
+                color: ${focusColor.ink} !important;
                 fill: currentColor;
             }
         ` : '';
@@ -302,6 +439,17 @@
                 display: none !important;
             }
         `;
+        var titleColorStyles = `
+            .items-line__title {
+                color: ${rowTitleColor};
+            }
+
+            .card__title,
+            .card__title .original,
+            .card__title .name {
+                color: ${cardTitleColor};
+            }
+        `;
         var settingsStyles = `
             body.settings--open .settings__content,
             body.settings--open .settings-input__content,
@@ -341,56 +489,39 @@
                 color: #f4f7fb;
             }
         `;
+        var settingsPreviewSwatches = [];
+        var settingsPreviewSelectors = [];
+        for (var colorSetting in colorSettingNames) {
+            if (!Object.prototype.hasOwnProperty.call(colorSettingNames, colorSetting)) continue;
+            var preview = optionPreviewColor(colorSetting,
+                setting(colorSetting, colorSettingDefaults[colorSetting]));
+            if (!preview) continue;
+            var selector = 'body.settings--open .settings__content .settings-param[data-name="lcu_' +
+                colorSetting + '"] .settings-param__value::before';
+            settingsPreviewSwatches.push(
+                selector + ' { background-color: ' + preview + '; }'
+            );
+            settingsPreviewSelectors.push(selector);
+        }
         var settingsPreviewStyles = `
-            body.settings--open .settings__content .settings-param[data-name="lcu_accent"] .settings-param__value::before {
-                background-color: ${palette.accent};
-            }
+            ${settingsPreviewSwatches.join('\n')}
 
-            body.settings--open .settings__content .settings-param[data-name="lcu_background"] .settings-param__value::before {
-                background-color: ${background.panel};
-            }
-
-            body.settings--open .settings__content .settings-param[data-name="lcu_menu_background"] .settings-param__value::before {
-                background-color: ${menuSurface};
-            }
-
-            body.settings--open .settings__content .settings-param[data-name="lcu_menu_color"] .settings-param__value::before {
-                background-color: ${menuColor.accent};
-            }
-
-            body.settings--open .settings__content .settings-param[data-name="lcu_menu_focus_color"] .settings-param__value::before {
-                background-color: ${menuFocusColor.accent};
-            }
-
-            body.settings--open .settings__content .settings-param[data-name="lcu_menu_line_color"] .settings-param__value::before {
-                background-color: ${menuLineColor.accent};
-            }
-
-            body.settings--open .settings__content .settings-param[data-name="lcu_header_color"] .settings-param__value::before {
-                background-color: ${headerColor.accent};
-            }
-
-            body.settings--open .settings__content .settings-param[data-name="lcu_header_line_color"] .settings-param__value::before {
-                background-color: ${headerLineColor.accent};
-            }
-
-            body.settings--open .settings__content .settings-param[data-name="lcu_corner_color"] .settings-param__value::before {
-                background-color: ${cornerColor.accent};
-            }
-
-            body.settings--open .settings__content .settings-param[data-name="lcu_accent"] .settings-param__value::before,
-            body.settings--open .settings__content .settings-param[data-name="lcu_background"] .settings-param__value::before,
-            body.settings--open .settings__content .settings-param[data-name="lcu_menu_background"] .settings-param__value::before,
-            body.settings--open .settings__content .settings-param[data-name="lcu_menu_color"] .settings-param__value::before,
-            body.settings--open .settings__content .settings-param[data-name="lcu_menu_focus_color"] .settings-param__value::before,
-            body.settings--open .settings__content .settings-param[data-name="lcu_menu_line_color"] .settings-param__value::before,
-            body.settings--open .settings__content .settings-param[data-name="lcu_header_color"] .settings-param__value::before,
-            body.settings--open .settings__content .settings-param[data-name="lcu_header_line_color"] .settings-param__value::before,
-            body.settings--open .settings__content .settings-param[data-name="lcu_corner_color"] .settings-param__value::before {
+            ${settingsPreviewSelectors.join(',\n')} {
                 content: '';
                 display: inline-block;
                 width: 1em;
                 height: 1em;
+                margin-right: 0.55em;
+                border: 1px solid rgba(255, 255, 255, 0.58);
+                border-radius: ${shape.control};
+                vertical-align: middle;
+                box-sizing: border-box;
+            }
+
+            .lcu-color-option-preview {
+                display: inline-block;
+                width: 0.9em;
+                height: 0.9em;
                 margin-right: 0.55em;
                 border: 1px solid rgba(255, 255, 255, 0.58);
                 border-radius: ${shape.control};
@@ -580,23 +711,23 @@
             }
 
             .card__title {
-                color: #f4f7fb;
+                color: ${cardTitleColor};
             }
 
             .card__quality {
                 z-index: 3;
                 padding: 0.35em 0.65em;
-                border: 1px solid ${cornerColor.accent};
+                border: 1px solid ${badgeColor.accent};
                 border-radius: ${shape.control};
-                background-color: ${palette.accent} !important;
-                color: ${palette.ink} !important;
+                background-color: ${badgeColor.accent} !important;
+                color: ${badgeColor.ink} !important;
                 font-size: 0.85em;
                 font-weight: 700;
                 box-shadow: 0 0.15em 0.6em rgba(0, 0, 0, 0.4);
             }
 
             .card__quality > div {
-                color: ${palette.ink} !important;
+                color: ${badgeColor.ink} !important;
             }
 
             .card__age,
@@ -656,10 +787,11 @@
             }
 
             .simple-keyboard .hg-row .hg-button.focus {
-                border-color: ${palette.accent};
+                border-color: ${focusColor.accent};
             }
 
             ${cardInfoStyles}
+            ${titleColorStyles}
             ${settingsStyles}
             ${settingsPreviewStyles}
             ${focusStyles}
@@ -703,7 +835,19 @@
             lcu_card_size: { en: 'Poster size', ru: 'Размер постеров' },
             lcu_card_size_hint: { en: 'Choose how many posters fit in a row.', ru: 'Настройте размер постеров в строке.' },
             lcu_card_info: { en: 'Show poster details', ru: 'Показывать данные постера' },
+            lcu_surface_color: { en: 'Panel tint color', ru: 'Цвет панелей' },
+            lcu_focus_color: { en: 'Focused control color', ru: 'Цвет выделения элементов' },
+            lcu_row_title_color: { en: 'Section title color', ru: 'Цвет заголовков разделов' },
+            lcu_card_title_color: { en: 'Movie title color', ru: 'Цвет названий фильмов' },
+            lcu_badge_color: { en: 'Quality badge color', ru: 'Цвет значка качества' },
+            lcu_divider_color: { en: 'Divider color', ru: 'Цвет разделителей' },
             lcu_card_info_hint: { en: 'Show or hide year and rating on cards.', ru: 'Показывать или скрывать год и рейтинг.' },
+            lcu_surface_color_hint: { en: 'Tint translucent panels with any palette color.', ru: 'Окрасьте полупрозрачные панели в любой цвет палитры.' },
+            lcu_focus_color_hint: { en: 'Choose an independent color for focused controls.', ru: 'Выберите отдельный цвет для выделенных элементов.' },
+            lcu_row_title_color_hint: { en: 'Set the color of row and section headings.', ru: 'Настройте цвет заголовков строк и разделов.' },
+            lcu_card_title_color_hint: { en: 'Set the color of movie titles on posters.', ru: 'Настройте цвет названий фильмов на постерах.' },
+            lcu_badge_color_hint: { en: 'Set the background and text color of provider quality badges.', ru: 'Настройте цвет фона и текста значков качества источников.' },
+            lcu_divider_color_hint: { en: 'Set the color used for interface borders and dividers.', ru: 'Настройте цвет границ и разделителей интерфейса.' },
             lcu_background: { en: 'Background theme', ru: 'Цветовая тема' },
             lcu_size: { en: 'Interface size', ru: 'Размер интерфейса' },
             lcu_menu: { en: 'Menu spacing', ru: 'Интервалы меню' },
@@ -821,6 +965,8 @@
             lcu_white: { en: 'White', ru: 'Белый' },
             lcu_dark: { en: 'Dark', ru: 'Темный' },
             lcu_selected_color: { en: 'Selected color', ru: 'Выбранный цвет' },
+            lcu_theme_default: { en: 'Use background theme', ru: 'Цвет фоновой темы' },
+            lcu_default: { en: 'Default', ru: 'По умолчанию' },
             lcu_auto_contrast: { en: 'Automatic contrast', ru: 'Автоматический контраст' },
             lcu_none: { en: 'None', ru: 'Нет' },
             lcu_small: { en: 'Small', ru: 'Маленький' },
@@ -851,6 +997,8 @@
             lcu_soft: { en: 'Soft', ru: 'Мягкие' },
             lcu_round: { en: 'Round', ru: 'Круглые' }
         });
+
+        installColorPickerPreviews();
 
         Lampa.SettingsApi.addComponent({
             component: component,
@@ -1040,17 +1188,29 @@
             large: Lampa.Lang.translate('lcu_card_large')
         });
         addParam('card_info', 'trigger', true, 'card_info');
+        addParam('row_title_color', 'select', 'default', 'row_title_color',
+            colorOptionsWith('default', 'lcu_default'));
+        addParam('card_title_color', 'select', 'default', 'card_title_color',
+            colorOptionsWith('default', 'lcu_default'));
+        addParam('badge_color', 'select', 'accent', 'badge_color',
+            colorOptionsWith('accent', 'lcu_selected_color'));
+        addParam('divider_color', 'select', 'default', 'divider_color',
+            colorOptionsWith('default', 'lcu_default'));
         addParam('surface', 'select', 'clear', 'surface', {
             clear: Lampa.Lang.translate('lcu_clear'),
             subtle: Lampa.Lang.translate('lcu_subtle'),
             solid: Lampa.Lang.translate('lcu_solid')
         });
+        addParam('surface_color', 'select', 'theme', 'surface_color',
+            colorOptionsWith('theme', 'lcu_theme_default'));
         addParam('shape', 'select', 'soft', 'shape', {
             square: Lampa.Lang.translate('lcu_square'),
             soft: Lampa.Lang.translate('lcu_soft'),
             round: Lampa.Lang.translate('lcu_round')
         });
         addParam('focus', 'trigger', true, 'focus');
+        addParam('focus_color', 'select', 'accent', 'focus_color',
+            colorOptionsWith('accent', 'lcu_selected_color'));
         addParam('player', 'trigger', true, 'player');
         render();
     }
