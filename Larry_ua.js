@@ -96,9 +96,11 @@
         background: true,
         menu_background: true,
         menu_color: true,
+        menu_text_color: true,
         menu_focus_color: true,
         menu_line_color: true,
         header_color: true,
+        header_text_color: true,
         header_line_color: true,
         corner_color: true,
         surface_color: true,
@@ -113,9 +115,11 @@
         background: 'midnight',
         menu_background: 'surface',
         menu_color: 'blue',
+        menu_text_color: 'auto',
         menu_focus_color: 'mint',
         menu_line_color: 'cyan',
         header_color: 'blue',
+        header_text_color: 'auto',
         header_line_color: 'cyan',
         corner_color: 'mint',
         surface_color: 'theme',
@@ -155,9 +159,36 @@
         return options;
     }
 
+    function textColorOptions() {
+        var options = colorOptionsWith('auto', 'lcu_auto_contrast');
+        options.light = Lampa.Lang.translate('lcu_white');
+        options.dark = Lampa.Lang.translate('lcu_dark');
+        options.accent = Lampa.Lang.translate('lcu_selected_color');
+        return options;
+    }
+
     function optionPreviewColor(name, value) {
         if (palettes[value]) return palettes[value].accent;
         if (backgrounds[value]) return backgrounds[value].panel;
+        if (name === 'menu_text_color') {
+            var menuMode = setting('menu_background', 'surface');
+            if (value === 'light') return '#f4f7fb';
+            if (value === 'dark') return '#10141b';
+            if (value === 'accent') return (palettes[setting('menu_color', 'blue')] || palettes.blue).ink;
+            if (value === 'auto') {
+                if (menuMode === 'custom') return (palettes[setting('menu_color', 'blue')] || palettes.blue).ink;
+                if (menuMode === 'accent') return (palettes[setting('accent', 'mint')] || palettes.mint).ink;
+                return '#f4f7fb';
+            }
+        }
+        if (name === 'header_text_color') {
+            if (value === 'light') return '#f4f7fb';
+            if (value === 'dark') return '#10141b';
+            if (value === 'accent' || (value === 'auto' && setting('header', 'clear') === 'solid')) {
+                return (palettes[setting('header_color', 'blue')] || palettes.blue).ink;
+            }
+            if (value === 'auto') return '#f4f7fb';
+        }
         if (name === 'menu_background') {
             if (value === 'theme') {
                 return (backgrounds[setting('background', 'midnight')] || backgrounds.midnight).panel;
@@ -290,7 +321,8 @@
                 menuBackgroundMode === 'custom' ? rgba(menuColor.accent, menuOpacity) :
                 menuBackgroundMode === 'transparent' ? 'transparent' : surface;
         var menuTextMode = setting('menu_text_color', 'auto');
-        var menuTextColor = menuTextMode === 'dark' ? '#10141b' :
+        var menuTextColor = palettes[menuTextMode] ? palettes[menuTextMode].accent :
+            menuTextMode === 'dark' ? '#10141b' :
             menuTextMode === 'accent' || (menuTextMode === 'auto' && menuBackgroundMode === 'custom') ?
                 menuColor.ink :
                 menuTextMode === 'auto' && menuBackgroundMode === 'accent' ? palette.ink : '#f4f7fb';
@@ -305,7 +337,8 @@
         var headerColor = palettes[setting('header_color', 'blue')] || palettes.blue;
         var headerOpacity = headerOpacities[setting('header_opacity', 'opaque')] || headerOpacities.opaque;
         var headerTextMode = setting('header_text_color', 'auto');
-        var headerTextColor = headerTextMode === 'dark' ? '#10141b' :
+        var headerTextColor = palettes[headerTextMode] ? palettes[headerTextMode].accent :
+            headerTextMode === 'dark' ? '#10141b' :
             headerTextMode === 'accent' ||
                 (headerTextMode === 'auto' && setting('header', 'clear') === 'solid') ?
                 headerColor.ink : '#f4f7fb';
@@ -487,6 +520,12 @@
             body.settings--open .settings-input__content textarea {
                 border: 1px solid ${line};
                 color: #f4f7fb;
+            }
+
+            body.settings--open .selectbox__content {
+                max-height: 75vh;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
             }
         `;
         var settingsPreviewSwatches = [];
@@ -1098,12 +1137,7 @@
             strong: Lampa.Lang.translate('lcu_strong'),
             opaque: Lampa.Lang.translate('lcu_opaque')
         });
-        addParam('menu_text_color', 'select', 'auto', 'menu_text_color', {
-            auto: Lampa.Lang.translate('lcu_auto_contrast'),
-            light: Lampa.Lang.translate('lcu_white'),
-            dark: Lampa.Lang.translate('lcu_dark'),
-            accent: Lampa.Lang.translate('lcu_selected_color')
-        });
+        addParam('menu_text_color', 'select', 'auto', 'menu_text_color', textColorOptions());
         addParam('menu_line', 'select', 'subtle', 'menu_line', {
             none: Lampa.Lang.translate('lcu_none'),
             subtle: Lampa.Lang.translate('lcu_subtle_line'),
@@ -1133,12 +1167,7 @@
             strong: Lampa.Lang.translate('lcu_strong'),
             opaque: Lampa.Lang.translate('lcu_opaque')
         });
-        addParam('header_text_color', 'select', 'auto', 'header_text_color', {
-            auto: Lampa.Lang.translate('lcu_auto_contrast'),
-            light: Lampa.Lang.translate('lcu_white'),
-            dark: Lampa.Lang.translate('lcu_dark'),
-            accent: Lampa.Lang.translate('lcu_selected_color')
-        });
+        addParam('header_text_color', 'select', 'auto', 'header_text_color', textColorOptions());
         addParam('header_line_color', 'select', 'cyan', 'header_line_color', colorOptions());
         addParam('header_height', 'select', 'standard', 'header_height', {
             compact: Lampa.Lang.translate('lcu_compact'),
