@@ -41,6 +41,11 @@
         balanced: { padding: '0.9em', text: '1.4em' },
         spacious: { padding: '1.2em', text: '1.55em' }
     };
+    var cardSizes = {
+        compact: '10.75em',
+        standard: '12.75em',
+        large: '15em'
+    };
     var surfaceOpacity = { clear: 0, subtle: 0.38, solid: 0.82 };
     var shapes = {
         square: { card: '0', control: '0.2em', focus: '0.3em' },
@@ -61,17 +66,16 @@
         var background = backgrounds[setting('background', 'midnight')] || backgrounds.midnight;
         var size = sizes[setting('size', 'normal')] || sizes.normal;
         var menu = menuDensities[setting('menu', 'balanced')] || menuDensities.balanced;
+        var cardWidth = cardSizes[setting('card_size', 'standard')] || cardSizes.standard;
         var opacity = surfaceOpacity[setting('surface', 'clear')];
         if (opacity === undefined) opacity = surfaceOpacity.clear;
         var surface = opacity ? 'rgba(' + background.rgb + ', ' + opacity + ')' : 'transparent';
         var shapeKey = setting('shape', setting('rounded', true) ? 'soft' : 'square');
         var shape = shapes[shapeKey] || shapes.soft;
         var line = 'rgba(207, 224, 240, 0.14)';
+        var menuLook = setting('menu_look', 'pill');
         var focusStyles = setting('focus', true) ? `
-            .selector.focus:not(.card),
-            .menu__item.focus,
-            .menu__item.traverse,
-            .menu__item.hover,
+            .selector.focus:not(.card):not(.menu__item),
             .settings-param.focus,
             .settings-folder.focus,
             .selectbox-item.focus,
@@ -95,9 +99,6 @@
                 color: ${palette.ink} !important;
             }
 
-            .menu__item.focus .menu__ico,
-            .menu__item.traverse .menu__ico,
-            .menu__item.hover .menu__ico,
             .settings-param.focus *,
             .selectbox-item.focus *,
             .selectbox__item.focus *,
@@ -111,6 +112,72 @@
                 fill: currentColor;
             }
         ` : '';
+        var menuStyles = setting('focus', true) ? (menuLook === 'rail' ? `
+            .menu__item.focus,
+            .menu__item.traverse,
+            .menu__item.hover {
+                background-color: transparent !important;
+                color: ${palette.accent} !important;
+                border-left: 0.28em solid ${palette.accent};
+            }
+
+            .menu__item.focus .menu__ico,
+            .menu__item.traverse .menu__ico,
+            .menu__item.hover .menu__ico {
+                color: ${palette.accent} !important;
+            }
+        ` : menuLook === 'soft' ? `
+            .menu__item.focus,
+            .menu__item.traverse,
+            .menu__item.hover {
+                background-color: ${background.soft} !important;
+                color: ${palette.accent} !important;
+                border-left: 0.28em solid ${palette.accent};
+            }
+
+            .menu__item.focus .menu__ico,
+            .menu__item.traverse .menu__ico,
+            .menu__item.hover .menu__ico {
+                color: ${palette.accent} !important;
+            }
+        ` : `
+            .menu__item.focus,
+            .menu__item.traverse,
+            .menu__item.hover {
+                background-color: ${palette.accent} !important;
+                color: ${palette.ink} !important;
+                border-left: 0.28em solid ${palette.accent};
+            }
+
+            .menu__item.focus .menu__ico,
+            .menu__item.traverse .menu__ico,
+            .menu__item.hover .menu__ico {
+                color: ${palette.ink} !important;
+            }
+        `) : '';
+        var headerStyle = setting('header', 'clear');
+        var headerStyles = headerStyle === 'solid' ? `
+            .head {
+                background-color: ${background.panel} !important;
+                border-bottom: 1px solid ${line};
+            }
+        ` : headerStyle === 'line' ? `
+            .head {
+                background-color: ${surface} !important;
+                border-bottom: 1px solid ${palette.accent};
+            }
+        ` : `
+            .head {
+                background-color: transparent !important;
+                border-bottom: 1px solid transparent;
+            }
+        `;
+        var cardInfoStyles = setting('card_info', true) ? '' : `
+            .card__age,
+            .card__vote {
+                display: none !important;
+            }
+        `;
         var settingsStyles = `
             body.settings--open .settings__content,
             body.settings--open .settings-input__content,
@@ -239,6 +306,23 @@
                 color: #f4f7fb;
             }
 
+            .items-line__head {
+                border-bottom: 1px solid ${line};
+                padding-bottom: 0.55em;
+            }
+
+            .items-line__title {
+                font-size: 1.7em;
+                font-weight: 600;
+                letter-spacing: 0.02em;
+            }
+
+            .items-line__more,
+            .navigation-tabs {
+                background-color: ${surface} !important;
+                border-radius: ${shape.control};
+            }
+
             .menu__split {
                 border-color: ${line};
             }
@@ -247,6 +331,8 @@
                 padding-top: ${menu.padding};
                 padding-bottom: ${menu.padding};
                 border-radius: ${shape.control};
+                border-left: 0.28em solid transparent;
+                margin-top: 0.14em;
             }
 
             .menu__text {
@@ -269,6 +355,10 @@
             .full-start__img {
                 border-radius: ${shape.card};
                 background-color: transparent;
+            }
+
+            .card:not(.card--wide):not(.card--collection) {
+                width: ${cardWidth};
             }
 
             .card.focus .card__view::after,
@@ -342,8 +432,11 @@
                 border-color: ${palette.accent};
             }
 
+            ${cardInfoStyles}
             ${settingsStyles}
             ${focusStyles}
+            ${menuStyles}
+            ${headerStyles}
             ${playerStyles}
         `;
     }
@@ -373,6 +466,14 @@
             lcu_rounded_hint: { en: 'Use soft corners on movie cards.', ru: 'Скруглять углы карточек фильмов.' },
             lcu_player: { en: 'Cinematic player controls', ru: 'Кинематографичный плеер' },
             lcu_player_hint: { en: 'Apply the matching style to player controls.', ru: 'Применить оформление к управлению плеером.' },
+            lcu_menu_look: { en: 'Main menu design', ru: 'Стиль главного меню' },
+            lcu_menu_look_hint: { en: 'Choose filled, soft, or accent-rail menu focus.', ru: 'Выберите заливку, мягкую подсветку или цветную линию фокуса.' },
+            lcu_header: { en: 'Header design', ru: 'Стиль верхней панели' },
+            lcu_header_hint: { en: 'Choose a clear, accent-line, or solid header.', ru: 'Выберите прозрачную панель, линию акцента или плотный фон.' },
+            lcu_card_size: { en: 'Poster size', ru: 'Размер постеров' },
+            lcu_card_size_hint: { en: 'Choose how many posters fit in a row.', ru: 'Настройте размер постеров в строке.' },
+            lcu_card_info: { en: 'Show poster details', ru: 'Показывать данные постера' },
+            lcu_card_info_hint: { en: 'Show or hide year and rating on cards.', ru: 'Показывать или скрывать год и рейтинг.' },
             lcu_background: { en: 'Background theme', ru: 'Цветовая тема' },
             lcu_size: { en: 'Interface size', ru: 'Размер интерфейса' },
             lcu_menu: { en: 'Menu spacing', ru: 'Интервалы меню' },
@@ -385,6 +486,10 @@
             lcu_surface_hint: { en: 'Choose transparent, lightly tinted, or solid surfaces. Settings stay opaque.', ru: 'Выберите прозрачные, полупрозрачные или плотные панели. Настройки остаются непрозрачными.' },
             lcu_shape: { en: 'Corner style', ru: 'Форма углов' },
             lcu_shape_hint: { en: 'Set the shape of posters and controls.', ru: 'Настройте форму постеров и элементов управления.' },
+            lcu_pill: { en: 'Filled accent', ru: 'Заливка акцентом' },
+            lcu_menu_soft: { en: 'Soft highlight', ru: 'Мягкая подсветка' },
+            lcu_rail: { en: 'Accent rail', ru: 'Цветная линия' },
+            lcu_line_style: { en: 'Accent line', ru: 'Линия акцента' },
             lcu_mint: { en: 'Mint', ru: 'Мятный' },
             lcu_emerald: { en: 'Emerald', ru: 'Изумрудный' },
             lcu_green: { en: 'Green', ru: 'Зеленый' },
@@ -411,6 +516,9 @@
             lcu_normal: { en: 'Standard', ru: 'Обычный' },
             lcu_large: { en: 'Large', ru: 'Крупный' },
             lcu_xlarge: { en: 'Extra large', ru: 'Очень крупный' },
+            lcu_card_compact: { en: 'Compact', ru: 'Компактные' },
+            lcu_card_standard: { en: 'Standard', ru: 'Стандартные' },
+            lcu_card_large: { en: 'Large', ru: 'Крупные' },
             lcu_compact: { en: 'Compact', ru: 'Компактное' },
             lcu_balanced: { en: 'Balanced', ru: 'Стандартное' },
             lcu_spacious: { en: 'Spacious', ru: 'Просторное' },
@@ -484,6 +592,22 @@
             balanced: Lampa.Lang.translate('lcu_balanced'),
             spacious: Lampa.Lang.translate('lcu_spacious')
         });
+        addParam('menu_look', 'select', 'pill', 'menu_look', {
+            pill: Lampa.Lang.translate('lcu_pill'),
+            soft: Lampa.Lang.translate('lcu_menu_soft'),
+            rail: Lampa.Lang.translate('lcu_rail')
+        });
+        addParam('header', 'select', 'clear', 'header', {
+            clear: Lampa.Lang.translate('lcu_clear'),
+            line: Lampa.Lang.translate('lcu_line_style'),
+            solid: Lampa.Lang.translate('lcu_solid')
+        });
+        addParam('card_size', 'select', 'standard', 'card_size', {
+            compact: Lampa.Lang.translate('lcu_card_compact'),
+            standard: Lampa.Lang.translate('lcu_card_standard'),
+            large: Lampa.Lang.translate('lcu_card_large')
+        });
+        addParam('card_info', 'trigger', true, 'card_info');
         addParam('surface', 'select', 'clear', 'surface', {
             clear: Lampa.Lang.translate('lcu_clear'),
             subtle: Lampa.Lang.translate('lcu_subtle'),
