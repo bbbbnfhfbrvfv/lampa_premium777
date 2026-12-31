@@ -6,6 +6,8 @@ A lightweight, TV-friendly visual refresh for Lampa's home cards, details, menus
 
 Add this URL in Lampa's **Settings → Extensions → Add plugin**:
 
-`https://raw.githubusercontent.com/bbbbnfhfbrvfv/lampa_premium777/main/cinema-ui.js`
+`https://cdn.jsdelivr.net/gh/bbbbnfhfbrvfv/lampa_premium777@main/Larry_ua.js`
+
+Customize it in **Settings → Cinema UI**: enable or disable the theme, select an accent color, toggle rounded posters, or disable player styling.
 
 The style is safe to load more than once and only changes presentation; it does not replace Lampa navigation or playback behavior.
