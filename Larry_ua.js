@@ -163,9 +163,15 @@
                 background-color: transparent !important;
             }
 
+            .background {
+                background-color: var(--lcu-bg);
+            }
+
             .head,
             .menu,
+            .selectbox,
             .selectbox__content,
+            .modal,
             .modal__content,
             .modal__body,
             .search__bar,
