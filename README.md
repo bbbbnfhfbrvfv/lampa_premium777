@@ -6,8 +6,8 @@ A lightweight Lampa / Lampa.NX visual redesign with transparent app surfaces and
 
 Add this URL in Lampa's **Settings → Extensions → Add plugin**:
 
-`https://cdn.jsdelivr.net/gh/bbbbnfhfbrvfv/lampa_premium777@aa66837603befa55ec92f771d1dbfd713bc6714e/Larry_ua.js`
+`https://cdn.jsdelivr.net/gh/bbbbnfhfbrvfv/lampa_premium777@a4eacd36eb1563793e90b437d12028953f679502/Larry_ua.js`
 
-Open **Settings → Cinema UI** to choose from 20 accent colors, three dark backdrops, transparent/tinted/solid surfaces, three interface sizes, menu spacing, corner styles, focus highlighting, and player styling. Styling applies even if the app doesn't expose Lampa's settings API.
+Open **Settings → Cinema UI** to choose from 20 accent colors, three dark backdrops, transparent/tinted/solid surfaces, three interface sizes, menu spacing, corner styles, focus highlighting, and player styling. The settings panel, controls, and option lists stay opaque.
 
 The plugin changes presentation only; it does not replace Lampa navigation or playback behavior.
