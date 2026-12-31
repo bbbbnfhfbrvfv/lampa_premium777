@@ -6,7 +6,7 @@ A lightweight Lampa / Lampa.NX visual redesign for the main menu, header, home r
 
 Add this URL in Lampa's **Settings → Extensions → Add plugin**:
 
-`https://cdn.jsdelivr.net/gh/bbbbnfhfbrvfv/lampa_premium777@12e95c629218b55dd6795b88edc32c35d90b77c9/Larry_ua.js`
+`https://cdn.jsdelivr.net/gh/bbbbnfhfbrvfv/lampa_premium777@62bd9ee212206ff03ed6993a4daf56def9d11fe9/Larry_ua.js`
 
 Open **Settings → Cinema UI** for independent main-menu and top-panel colors, opacity, borders, spacing, icons, shadows, poster-focus corner color and thickness, and poster quality controls. Enable **Show plugin quality on movie posters** to display quality labels provided by Lampa plugins on movie cards. The badge appears only when a provider includes quality data for that movie; the theme does not query providers or add background work. The app background can stay on your selected theme instead of using colors from the focused poster. Existing options include 20 accent colors and 30 dark background themes.
 
