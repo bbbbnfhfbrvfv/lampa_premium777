@@ -6,8 +6,10 @@ A lightweight Lampa / Lampa.NX visual redesign for the main menu, header, home r
 
 Add this URL in Lampa's **Settings → Extensions → Add plugin**:
 
-`https://cdn.jsdelivr.net/gh/bbbbnfhfbrvfv/lampa_premium777@83b4d7149df9356739f41c1320c4b98d3557981d/Larry_ua.js`
+`https://cdn.jsdelivr.net/gh/bbbbnfhfbrvfv/lampa_premium777@84f106ab5a519e1f492682bd29be91a593ea609e/Larry_ua.js`
 
-Open **Settings → Cinema UI** to choose from 20 accent colors, 30 dark background themes, a main-menu background mode, transparent/tinted/solid surfaces, interface size, menu spacing and design, header design, poster size and shape, card details, focus style, and player styling. The settings panel and its controls stay opaque.
+Open **Settings → Cinema UI** for 20 additional controls covering independent main-menu and top-panel colors, opacity, borders, spacing, icons, shadows, poster-focus corner color and thickness, and the poster-colored backdrop. The app background can stay on your selected theme instead of using colors from the focused poster. Existing options include 20 accent colors and 30 dark background themes.
+
+Poster quality defaults to Lampa's highest standard TMDB size (`w500`); changing it updates Lampa's poster-quality setting. Reload the app to refresh posters already on screen.
 
 The plugin changes presentation only; it does not replace Lampa navigation or playback behavior.
