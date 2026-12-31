@@ -49,7 +49,14 @@
         slate: { bg: '#0c1119', panel: '#171f2b', soft: '#222d3b', rgb: '23, 31, 43' },
         storm: { bg: '#0b171e', panel: '#162731', soft: '#203946', rgb: '22, 39, 49' },
         mocha: { bg: '#150e0a', panel: '#251a13', soft: '#36261b', rgb: '37, 26, 19' },
-        obsidian: { bg: '#05070b', panel: '#0d1119', soft: '#161d29', rgb: '13, 17, 25' }
+        obsidian: { bg: '#05070b', panel: '#0d1119', soft: '#161d29', rgb: '13, 17, 25' },
+        sapphire: { bg: '#081126', panel: '#111f43', soft: '#1b315e', rgb: '17, 31, 67' },
+        petrol: { bg: '#071719', panel: '#102d30', soft: '#194246', rgb: '16, 45, 48' },
+        pine: { bg: '#09150b', panel: '#142619', soft: '#1e3823', rgb: '20, 38, 25' },
+        burgundy: { bg: '#17070b', panel: '#2a1018', soft: '#401b27', rgb: '42, 16, 24' },
+        amethyst: { bg: '#110a1d', panel: '#201437', soft: '#312151', rgb: '32, 20, 55' },
+        copper: { bg: '#160c07', panel: '#2b1a10', soft: '#412815', rgb: '43, 26, 16' },
+        charcoal: { bg: '#0b0c10', panel: '#191b21', soft: '#292c34', rgb: '25, 27, 33' }
     };
     var sizes = {
         normal: '16px',
@@ -90,6 +97,11 @@
         var opacity = surfaceOpacity[setting('surface', 'clear')];
         if (opacity === undefined) opacity = surfaceOpacity.clear;
         var surface = opacity ? 'rgba(' + background.rgb + ', ' + opacity + ')' : 'transparent';
+        var menuBackgroundMode = setting('menu_background', 'surface');
+        var menuSurface = menuBackgroundMode === 'theme' ? background.panel :
+            menuBackgroundMode === 'accent' ? palette.accent :
+                menuBackgroundMode === 'transparent' ? 'transparent' : surface;
+        var menuTextColor = menuBackgroundMode === 'accent' ? palette.ink : '#f4f7fb';
         var shapeKey = setting('shape', setting('rounded', true) ? 'soft' : 'square');
         var shape = shapes[shapeKey] || shapes.soft;
         var line = 'rgba(207, 224, 240, 0.14)';
@@ -280,7 +292,6 @@
             }
 
             .head,
-            .menu,
             .selectbox,
             .selectbox__content,
             .modal,
@@ -292,6 +303,10 @@
             .torrent-serial,
             .menu-edit-list__item {
                 background-color: ${surface} !important;
+            }
+
+            .menu {
+                background-color: ${menuSurface} !important;
             }
 
             .settings__content,
@@ -312,7 +327,6 @@
             }
 
             .head__title,
-            .menu__text,
             .settings__title,
             .settings-param__name,
             .settings-param__value,
@@ -324,6 +338,11 @@
             .torrent-file__title,
             .torrent-serial__title {
                 color: #f4f7fb;
+            }
+
+            .menu__text,
+            .menu__ico {
+                color: ${menuTextColor};
             }
 
             .items-line__head {
@@ -497,10 +516,16 @@
             lcu_background: { en: 'Background theme', ru: 'Цветовая тема' },
             lcu_size: { en: 'Interface size', ru: 'Размер интерфейса' },
             lcu_menu: { en: 'Menu spacing', ru: 'Интервалы меню' },
+            lcu_menu_background: { en: 'Main menu background', ru: 'Фон главного меню' },
             lcu_focus: { en: 'Accent focus highlight', ru: 'Цветовая подсветка фокуса' },
             lcu_background_hint: { en: 'Choose the dark background used across the app.', ru: 'Выберите темный фон для приложения.' },
             lcu_size_hint: { en: 'Increase text and controls for easier viewing.', ru: 'Увеличить текст и элементы управления.' },
             lcu_menu_hint: { en: 'Choose compact or more spacious menu items.', ru: 'Выберите плотность пунктов меню.' },
+            lcu_menu_background_hint: { en: 'Choose how the main menu uses the selected colors.', ru: 'Выберите фон главного меню из заданных цветов.' },
+            lcu_menu_background_surface: { en: 'Follow surface setting', ru: 'Как у остальных панелей' },
+            lcu_menu_background_theme: { en: 'Use selected background theme', ru: 'Использовать выбранную цветовую тему' },
+            lcu_menu_background_accent: { en: 'Use selected accent color', ru: 'Использовать цвет акцента' },
+            lcu_menu_background_transparent: { en: 'Transparent', ru: 'Прозрачный' },
             lcu_focus_hint: { en: 'Use the selected accent on focused controls.', ru: 'Подсвечивать выбранные элементы цветом акцента.' },
             lcu_surface: { en: 'Surface transparency', ru: 'Прозрачность элементов' },
             lcu_surface_hint: { en: 'Choose transparent, lightly tinted, or solid surfaces. Settings stay opaque.', ru: 'Выберите прозрачные, полупрозрачные или плотные панели. Настройки остаются непрозрачными.' },
@@ -553,6 +578,13 @@
             lcu_storm: { en: 'Storm', ru: 'Шторм' },
             lcu_mocha: { en: 'Mocha', ru: 'Мокко' },
             lcu_obsidian: { en: 'Obsidian', ru: 'Обсидиан' },
+            lcu_sapphire: { en: 'Sapphire', ru: 'Сапфир' },
+            lcu_petrol: { en: 'Petrol', ru: 'Петрольный' },
+            lcu_pine: { en: 'Pine', ru: 'Сосновый' },
+            lcu_burgundy: { en: 'Burgundy', ru: 'Бордовый' },
+            lcu_amethyst: { en: 'Amethyst', ru: 'Аметист' },
+            lcu_copper: { en: 'Copper', ru: 'Медный' },
+            lcu_charcoal: { en: 'Charcoal', ru: 'Угольный' },
             lcu_normal: { en: 'Standard', ru: 'Обычный' },
             lcu_large: { en: 'Large', ru: 'Крупный' },
             lcu_xlarge: { en: 'Extra large', ru: 'Очень крупный' },
@@ -640,7 +672,20 @@
             slate: Lampa.Lang.translate('lcu_slate'),
             storm: Lampa.Lang.translate('lcu_storm'),
             mocha: Lampa.Lang.translate('lcu_mocha'),
-            obsidian: Lampa.Lang.translate('lcu_obsidian')
+            obsidian: Lampa.Lang.translate('lcu_obsidian'),
+            sapphire: Lampa.Lang.translate('lcu_sapphire'),
+            petrol: Lampa.Lang.translate('lcu_petrol'),
+            pine: Lampa.Lang.translate('lcu_pine'),
+            burgundy: Lampa.Lang.translate('lcu_burgundy'),
+            amethyst: Lampa.Lang.translate('lcu_amethyst'),
+            copper: Lampa.Lang.translate('lcu_copper'),
+            charcoal: Lampa.Lang.translate('lcu_charcoal')
+        });
+        addParam('menu_background', 'select', 'surface', 'menu_background', {
+            surface: Lampa.Lang.translate('lcu_menu_background_surface'),
+            theme: Lampa.Lang.translate('lcu_menu_background_theme'),
+            accent: Lampa.Lang.translate('lcu_menu_background_accent'),
+            transparent: Lampa.Lang.translate('lcu_menu_background_transparent')
         });
         addParam('size', 'select', 'normal', 'size', {
             normal: Lampa.Lang.translate('lcu_normal'),
